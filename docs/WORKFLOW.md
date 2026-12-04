@@ -2,10 +2,8 @@
 
 Every feature here is documented on its own elsewhere (docs/commands.md,
 docs/FEATURES/CORE.md, docs/FEATURES/HANDLERS.md, docs/FEATURES/VIEWER.md).
-This is the different question: once `:Open` has a dozen handlers and three
-ways to pick a scope, *how do they actually combine* into something you
-reach for without thinking, rather than a command you re-read the docs for
-every time.
+This page shows how the handlers and the three ways to pick a scope work
+together, and in which order bare `:Open` resolves them.
 
 ## What bare `:Open` actually resolves to
 

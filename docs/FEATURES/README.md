@@ -1,9 +1,8 @@
 # open.nvim — Features
 
-Opening something outside the editor is a small problem that fragments into
-many small answers: `gx` for URLs, `netrw` for a directory, a shell command for
-the file manager, and nothing at all for "the thing under my cursor, in the
-right application". This plugin is the one dispatcher over all of them.
+One command that opens a file, URL, directory or the node under the cursor in
+another application: the system default app, a browser, a GUI editor, a
+terminal, an image viewer or a Neovim window.
 
 | Area | Does |
 | --- | --- |
