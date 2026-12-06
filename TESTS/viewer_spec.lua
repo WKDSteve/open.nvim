@@ -162,7 +162,7 @@ return function(H)
     }
 
     -- `urls` selects on the target, so a markdown link to https:// counts.
-    -- This is the whole point of the split: :UrlView means "browser-openable".
+    -- This is the point of the split: :UrlView means "browser-openable".
     local urls = viewer.filter(links, "urls")
     H.eq(#urls, 2, "urls keeps both the bare URL and the markdown link to one")
 
