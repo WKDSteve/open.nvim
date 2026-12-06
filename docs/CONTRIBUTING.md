@@ -36,7 +36,7 @@ Linux, macOS, native Windows and WSL — most of the bugs live exactly there.
 - **A handler that cannot run on this platform refuses.** `safari` is
   registered everywhere and declines outside macOS. Registering conditionally
   would make `<Tab>` completion silently differ between machines, which is
-  worse than an honest refusal.
+  worse than an explicit refusal.
 - **Say why, when nothing opened.** The most common report about a plugin like
   this is "it did nothing". A handler that finds no target, or an unresolvable
   scope, reports that — and `:checkhealth open` has to be able to show the same

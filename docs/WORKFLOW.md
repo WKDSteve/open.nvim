@@ -90,7 +90,7 @@ consistent with your filemanager habits.
 
 `:Open notepad` writes the target text to a temp file, then hands that path
 to a GUI text editor. On plain Linux or macOS this is a single `xdg-open`/
-`open -e` call and the path just works. On WSL it doesn't, for a reason
+`open -e` call and the path opens. On WSL it doesn't, for a reason
 worth internalizing rather than just trusting the fix:
 
 `vim.fn.tempname()` inside WSL Neovim returns a *Linux-side* path, something
