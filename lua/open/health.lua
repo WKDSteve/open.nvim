@@ -201,6 +201,11 @@ local function check_office_open()
     end, extensions),
     ", "
   ))
+  if vim.fn.exists("#zip#BufReadCmd") == 1 then
+    vim.health.info(
+      "zipPlugin's archive view is replaced for these extensions (it keeps .zip, .jar, ...)"
+    )
+  end
 end
 
 ---Report the optional plugins open.nvim can hand off to. Never a warning: each

@@ -259,6 +259,13 @@ result, or a tree plugin's `<CR>` alike — including filetree.nvim,
 nvim-tree, and neo-tree — without that caller needing to know open.nvim
 exists.
 
+Neovim's own zipPlugin reads `.docx`, `.xlsx`, `.pptx`, `.odt` and the other
+zip-based formats as archives (`g:zipPlugin_ext`), and its `BufReadCmd`
+would fire first. office_open removes zipPlugin's read for the configured
+extensions only (once zipPlugin is loaded, whether setup() runs before or
+after it); `.zip`, `.jar` and the rest stay with zipPlugin. Turning
+office_open off again gives those reads back to zipPlugin.
+
 Configure via `opts.office_open` (see |open-config|): >lua
   require("open").setup({
     office_open = {

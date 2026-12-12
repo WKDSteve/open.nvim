@@ -746,6 +746,47 @@ return function(H)
     )
   end
 
+  -- office_open takes its extensions from Neovim's zipPlugin: zipPlugin reads .docx, .xlsx, ... as archives with its
+  -- own BufReadCmd, and without `unzip` its autoload/zip.vim stops early, so `:edit report.docx` failed with
+  -- "E117: Unknown function: zip#Browse" (Windows CI, no unzip on the image). Other zip formats stay with zipPlugin.
+  do
+    local function zip_reads(pattern)
+      local ok, list =
+        pcall(vim.api.nvim_get_autocmds, { group = "zip", event = "BufReadCmd", pattern = pattern })
+      return ok and #list or 0
+    end
+    -- the way setup() from init.lua sees it: plugin/ is sourced after it
+    require("open").setup({ office_open = { enabled = false } })
+    pcall(vim.api.nvim_del_augroup_by_name, "zip")
+    vim.g.loaded_zipPlugin = nil
+    require("open").setup({ office_open = { enabled = true, extensions = { "docx" } } })
+    vim.cmd("runtime plugin/zipPlugin.vim")
+    H.eq(
+      zip_reads("*.docx"),
+      0,
+      "office_open before zipPlugin: it takes .docx once zipPlugin is loaded"
+    )
+    H.eq(zip_reads("*.zip"), 1, "office_open before zipPlugin: zipPlugin still reads .zip")
+    -- and a setup() after zipPlugin (a lazy-loaded open.nvim)
+    require("open").setup({ office_open = { enabled = false } })
+    H.eq(zip_reads("*.docx"), 1, "office_open off: zipPlugin reads .docx again")
+    require("open").setup({ office_open = { enabled = true, extensions = { "docx" } } })
+    H.eq(zip_reads("*.docx"), 0, "office_open: zipPlugin no longer reads .docx")
+    H.eq(zip_reads("*.zip"), 1, "office_open: zipPlugin still reads .zip")
+    H.eq(
+      zip_reads("*.xlsx"),
+      1,
+      "office_open: an extension office_open does not have stays with zipPlugin"
+    )
+    require("open").setup({ office_open = { enabled = false } })
+    H.eq(zip_reads("*.docx"), 1, "office_open off: zipPlugin reads .docx again")
+    require("open").setup({ office_open = { enabled = true, extensions = { "docx" } } })
+    require("open").setup({ office_open = { enabled = true, extensions = { "docx" } } })
+    H.eq(zip_reads("*.docx"), 0, "office_open: a second setup() keeps it taken")
+    require("open").setup({ office_open = { enabled = false } })
+    H.eq(zip_reads("*.docx"), 1, "office_open: ... and gives it back once")
+  end
+
   -- office_open: BufReadCmd redirect for MS Office documents ----------------
   do
     H.tmpdir(function(dir)

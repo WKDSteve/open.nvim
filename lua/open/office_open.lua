@@ -12,7 +12,8 @@
 --- `BufReadCmd` is Neovim's own read hook, so this fires no matter how the
 --- path was reached — `:e`, `gf`, a picker, or a tree plugin's `<CR>` —
 --- unlike the "default" handler, which only runs when `:Open default` is
---- invoked explicitly.
+--- invoked explicitly. Neovim's zipPlugin would read the same files as zip
+--- archives; the redirect takes its extensions from it (see below).
 
 local notify = require("lib.nvim.notify").create("[open.office_open]")
 
@@ -103,6 +104,43 @@ local function on_read(args)
   end)
 end
 
+-- Neovim's zipPlugin reads .docx, .xlsx, .odt and friends as zip archives with a `BufReadCmd` of its own (augroup
+-- `zip`, `g:zipPlugin_ext`). Next to the redirect both handlers ran, and without `unzip` its autoload/zip.vim stops
+-- early, so the read failed with "E117: Unknown function: zip#Browse". The redirect takes its extensions from it;
+-- every other zip format stays with zipPlugin, and turning the redirect off gives them back.
+
+---The zipPlugin read autocmds open.nvim removed, by pattern (`"*.docx"`), to put back.
+---@type table<string, true>
+local taken = {}
+---@type integer|nil the SourcePost autocmd that waits for zipPlugin
+local waiting = nil
+
+---Put back the zipPlugin reads removed earlier (only while zipPlugin is loaded).
+---@internal
+local function give_back()
+  if vim.fn.exists("#zip") == 1 then
+    for pattern in pairs(taken) do
+      vim.cmd(('autocmd zip BufReadCmd %s call zip#Browse(expand("<amatch>"))'):format(pattern))
+    end
+  end
+  taken = {}
+end
+
+---Remove zipPlugin's read of each of `patterns`.
+---@internal
+---@param patterns table<string, true>
+local function take(patterns)
+  local ok, list = pcall(vim.api.nvim_get_autocmds, { group = "zip", event = "BufReadCmd" })
+  if not ok then return end
+  for _, au in ipairs(list) do
+    -- zipPlugin defines them in Vimscript: they have no id, so they go by group, event and pattern
+    if patterns[au.pattern] and not taken[au.pattern] then
+      vim.api.nvim_clear_autocmds({ group = "zip", event = "BufReadCmd", pattern = au.pattern })
+      taken[au.pattern] = true
+    end
+  end
+end
+
 ---Install (or, called again, replace) the `BufReadCmd` redirect.
 ---Idempotent: always clears the augroup first, so re-running `setup()` with
 ---`enabled = false` or an empty `extensions` list turns the redirect off
@@ -114,10 +152,34 @@ function M.setup(cfg)
   -- old records along with the old autocmds, so a re-run does not leave
   -- stale rows in the generated `bindings/autocmd` docs.
   local group = autocmd.group(AUGROUP, true)
+  give_back()
+  if waiting then
+    pcall(vim.api.nvim_del_autocmd, waiting)
+    waiting = nil
+  end
 
   if not cfg or not cfg.enabled then return end
   local extensions = cfg.extensions or {}
   if #extensions == 0 then return end
+
+  local patterns = {}
+  for _, ext in ipairs(extensions) do
+    patterns["*." .. ext] = true
+  end
+  if vim.g.loaded_zipPlugin ~= nil then
+    take(patterns)
+  else
+    -- setup() from init.lua runs before plugin/ is sourced: take them once zipPlugin is loaded.
+    waiting = vim.api.nvim_create_autocmd("SourcePost", {
+      pattern = "*/plugin/zipPlugin.vim",
+      once = true,
+      desc = "open.nvim: office_open takes its extensions from zipPlugin",
+      callback = function()
+        waiting = nil
+        take(patterns)
+      end,
+    })
+  end
 
   autocmd.create("BufReadCmd", on_read, {
     group = group,
