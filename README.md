@@ -110,4 +110,5 @@ open.nvim is released under the [MIT License](https://opensource.org/licenses/MI
 - [gitsuite.nvim](https://github.com/WKDSteve/gitsuite.nvim): gitsuite.nvim opens the web address of a repository through the registry of open.nvim (`open.registry`) when it is installed. ([picture](assets/graphs/pair/gitsuite.nvim--open.nvim.png))
 - [gopath.nvim](https://github.com/WKDSteve/gopath.nvim): gopath.nvim hands a file it opens outside Neovim to the `default` handler of open.nvim (WSL-aware, shared handlers), when it is installed. ([picture](assets/graphs/pair/gopath.nvim--open.nvim.png))
 - [hover.nvim](https://github.com/WKDSteve/hover.nvim): hover.nvim opens the target it is showing with open.nvim (`open.open`), so a media file goes to its registered player and not to the file manager. ([picture](assets/graphs/pair/hover.nvim--open.nvim.png))
+- [ui.nvim](https://github.com/WKDSteve/ui.nvim): The right-click menu of ui.nvim shows an Open fly-out with the entries of open.nvim (`open.integrations.menu`) when it is installed. ([picture](assets/graphs/pair/ui.nvim--open.nvim.png))
 <!-- connections:end -->
