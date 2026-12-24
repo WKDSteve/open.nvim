@@ -32,7 +32,9 @@ end
 ---@return string
 local function config_path(rel)
   local base = vim.env.XDG_CONFIG_HOME
-  if not base or not base:match("^/") then base = expand("~/.config") end
+  if not base or not (base:match("^/") or base:match("^%a:[/\\]")) then
+    base = expand("~/.config")
+  end
   return base .. "/" .. rel
 end
 

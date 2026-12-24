@@ -144,6 +144,12 @@ return function(H)
         kw.gitignore_global():find("/half", 1, true),
         "the output of a killed git is not taken as a path"
       )
+      vim.env.XDG_CONFIG_HOME = "C:/xdg"
+      H.eq(
+        require(kw_mod).builtin().kitty_conf,
+        "C:/xdg/kitty/kitty.conf",
+        "a $XDG_CONFIG_HOME with a drive is absolute"
+      )
       vim.env.XDG_CONFIG_HOME = "relative"
       H.contains(
         slash(require(kw_mod).builtin().kitty_conf),

@@ -38,7 +38,8 @@ local function make_nvim_open_fn(cmd_name, label)
       return false
     end
     local ok, run_err = pcall(function()
-      vim.cmd(cmd_name .. " " .. vim.fn.fnameescape(path))
+      -- the name as it is: on Windows `fnameescape` leaves the `$` of `$HOME.md` to be expanded
+      vim.api.nvim_cmd({ cmd = cmd_name, args = { path }, magic = { file = false } }, {})
     end)
     if not ok then
       notify.error("[" .. label .. "] Failed: " .. tostring(run_err))
