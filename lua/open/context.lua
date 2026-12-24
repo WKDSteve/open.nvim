@@ -219,6 +219,35 @@ local function resolve_tree_node_path()
 end
 
 -- ---------------------------------------------------------------------------
+-- Visual selection
+-- ---------------------------------------------------------------------------
+
+---The text selected in the running Visual mode, lines joined with a newline. From `v` and the cursor: the `'<` `'>`
+---marks are only set when Visual mode is left, so during it they name the previous selection.
+---@internal
+---@param mode string "v"|"V"|CTRL-V
+---@return string
+local function visual_text(mode)
+  local from, to = vim.fn.getpos("v"), vim.fn.getpos(".")
+  if vim.fn.exists("*getregion") == 1 then
+    return table.concat(vim.fn.getregion(from, to, { type = mode }), "\n")
+  end
+  -- Neovim < 0.10
+  if from[2] > to[2] or (from[2] == to[2] and from[3] > to[3]) then
+    from, to = to, from
+  end
+  local lines = vim.api.nvim_buf_get_lines(0, from[2] - 1, to[2], false)
+  if mode ~= "V" then
+    local last = lines[#lines]
+    -- up to the end of the character the selection ends on, not its first byte
+    local stop = to[3] - 1 + #vim.fn.strcharpart(last:sub(to[3]), 0, 1)
+    lines[#lines] = last:sub(1, stop)
+    lines[1] = lines[1]:sub(from[3])
+  end
+  return table.concat(lines, "\n")
+end
+
+-- ---------------------------------------------------------------------------
 -- Target classification
 -- ---------------------------------------------------------------------------
 
@@ -256,12 +285,7 @@ function M.gather()
 
   local mode = vim.fn.mode()
   if mode == "v" or mode == "V" or mode == "\22" then
-    local ok, sel = pcall(function()
-      local s = vim.fn.getpos("'<")
-      local e = vim.fn.getpos("'>")
-      local lines = vim.api.nvim_buf_get_text(0, s[2] - 1, s[3] - 1, e[2] - 1, e[3], {})
-      return table.concat(lines, "")
-    end)
+    local ok, sel = pcall(visual_text, mode)
     if ok and sel and sel ~= "" then signals.visual = sel end
   end
 
