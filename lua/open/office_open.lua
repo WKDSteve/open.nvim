@@ -86,6 +86,12 @@ end
 ---@param args table  autocmd callback args (`{ buf, file, match, ... }`)
 local function on_read(args)
   local path = vim.fn.fnamemodify(args.file, ":p")
+  -- `:edit new.docx`: BufReadCmd fires for a file that is not there too. It stays a new buffer, as without the
+  -- redirect (on Windows the opener would show the Documents folder and the buffer would be gone).
+  if not vim.uv.fs_stat(path) then
+    vim.api.nvim_exec_autocmds("BufNewFile", { buffer = args.buf, modeline = false })
+    return
+  end
   if not should_redirect(path) then
     read_as_text(args.buf, path)
     return
