@@ -51,25 +51,25 @@ end
 ---  * a nested table — one more level of `{ subkey = type }`, checked the
 ---    same way; an unrecognized sub-key is flagged (did-you-mean) but its
 ---    valid sibling values are still merged.
----  * `true` — accepted unchecked: `keywords` (`string|fun(): string|nil`
----    values) and `keymaps`/`viewer.commands` (dynamic, handler-derived
----    keys that this schema has no closed list for).
----@type table<string, "string"|"boolean"|"list"|"string_list"|"cmdspec"|true|table<string, "string"|"boolean"|"list"|"string_list"|"cmdspec"|true>>
+---  * `"table"` — a table whose keys this schema has no closed list for:
+---    `keywords` (`string|fun(): string|nil` values) and
+---    `keymaps`/`viewer.commands` (dynamic, handler-derived keys).
+---@type table<string, "string"|"boolean"|"list"|"string_list"|"cmdspec"|"table"|table<string, "string"|"boolean"|"list"|"string_list"|"cmdspec"|"table">>
 local KNOWN = {
   command = "string",
   default_filemanager = "string",
   default_browser = "string",
   handlers = "string_list",
   builtin_keywords = "boolean",
-  keywords = true,
+  keywords = "table",
   custom_handlers = "list",
-  keymaps = true,
+  keymaps = "table",
   filemanager = { reveal = "boolean", command = "cmdspec" },
   office_open = { enabled = "boolean", extensions = "string_list" },
   debug = "boolean",
   picker = { enabled = "boolean" },
   viewer = {
-    commands = true,
+    commands = "table",
     sort = "string",
     output = "string",
     mdlinks_output = "string",
@@ -112,10 +112,10 @@ local function is_nonempty_string_list(t)
   return true
 end
 
----Check `value` against a `"string"`/`"boolean"`/`"list"`/`"string_list"`/
+---Check `value` against a `"string"`/`"boolean"`/`"table"`/`"list"`/`"string_list"`/
 ---`"cmdspec"` expected shape.
 ---@internal
----@param expected "string"|"boolean"|"list"|"string_list"|"cmdspec"
+---@param expected "string"|"boolean"|"table"|"list"|"string_list"|"cmdspec"
 ---@param value any
 ---@return boolean
 local function fits(expected, value)
@@ -162,10 +162,9 @@ local function validate(opts)
 
     if known == nil then
       found_issues[#found_issues + 1] = describe_unknown(key, KNOWN, "")
-    elseif known == true then
-      clean[key] = value
     elseif
-      known == "string"
+      known == "table"
+      or known == "string"
       or known == "boolean"
       or known == "list"
       or known == "string_list"
@@ -192,7 +191,7 @@ local function validate(opts)
           local sub_known = known[sub_key]
           if sub_known == nil then
             found_issues[#found_issues + 1] = describe_unknown(sub_key, known, key .. ".")
-          elseif sub_known == true or fits(sub_known, sub_value) then
+          elseif fits(sub_known, sub_value) then
             sub_clean[sub_key] = sub_value
           else
             found_issues[#found_issues + 1] = ("option '%s.%s' must be a %s, got %s -- using the default"):format(
