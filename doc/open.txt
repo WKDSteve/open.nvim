@@ -245,7 +245,9 @@ autocmd (see |open-architecture|, `open/office_open.lua`) intercepts a read
 of any configured extension (`.docx` as well as `.DOCX`), hands the path to the same
 `lib.nvim.cross.open_default` dispatch the `default` handler uses (Word,
 Excel, PowerPoint, Outlook, or whatever the OS has registered), and wipes the empty
-placeholder buffer Neovim created for the read.
+placeholder buffer Neovim created for the read. A file that does not exist yet
+stays a new buffer, and a buffer of another plugin (`fugitive://…`,
+`zipfile://…`) is left alone.
 
 `.msg` and `.oft` are checked first: ROS message files share the `.msg`
 extension and are text. Only a file whose first 8 bytes are the OLE compound
@@ -321,6 +323,9 @@ The second argument controls what text is passed to the handler.
                     cfile→disk, fallback → buffer path
                   Other targets:
                     visual selection → cWORD → buffer path
+  A URL in quotes, brackets or a markdown link under the cursor is taken out of
+  its wrapping (not for notepad). The visual selection is the one of the running
+  Visual mode, several lines joined with a newline.
 
 Examples using keywords: >
 
@@ -344,19 +349,23 @@ default ~
              falls back to `xdg-open` for Linux-only paths
   macOS:     `open <path>`
   Linux:     `xdg-open <path>` (requires xdg-utils)
+  A path that is not on disk is reported and nothing is started (also for the
+  `image` fallback); a URI of any scheme goes through.
 
 browser ~
   Open a URL in the system default browser.
   Non-URL text is treated as a Google search query, except the name of a file
   that is not on disk (`%` in an unsaved buffer): that is a warning.
   Local file paths are wrapped in a `file://` scheme.
+  Windows and the WSL fallback: `rundll32 url.dll,FileProtocolHandler <url>`.
 
 chrome | chromium | firefox | edge | brave | opera | safari ~
   Same as `browser` but launch a specific named browser.
   `safari` only works on macOS.
 
 filemanager ~
-  Open a path in the system file manager.
+  Open a path in the system file manager. A path that is not on disk is
+  reported (unless `filemanager.command` is set).
   Windows: `explorer.exe /select,<path>` (reveals the file).
   WSL:     `explorer.exe` via `wslpath` conversion.
   macOS:   `open -R <file>` (Finder reveal) or `open <dir>`.
