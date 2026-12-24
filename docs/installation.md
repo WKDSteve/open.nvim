@@ -9,7 +9,7 @@
 
 | | |
 | --- | --- |
-| Neovim | **0.9+** |
+| Neovim | **0.11+** |
 | [lib.nvim](https://github.com/WKDSteve/lib.nvim) | required — the `:Open` command layer, with completion over both arguments |
 
 Everything else is resolved from the platform at runtime — Explorer, Finder or

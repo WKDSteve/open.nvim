@@ -49,7 +49,7 @@ Depends on lib.nvim (a deliberate shared dependency).
 ==============================================================================
 2. REQUIREMENTS                                             *open-requirements*
 
-  - Neovim 0.9 or later
+  - Neovim 0.11 or later
   - lib.nvim
   - Platform tools as needed per handler (see |open-health|)
 
