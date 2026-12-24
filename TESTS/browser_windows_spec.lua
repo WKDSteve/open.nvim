@@ -16,8 +16,8 @@ return function(H)
       platform.get = function()
         return plat
       end
-      vim.fn.executable = function(name)
-        return name == "wslview" and 0 or 1
+      vim.fn.executable = function()
+        return 1
       end
       registry.dispatch("browser", { text = url, is_url = true })
       local cmd = seen[#seen]

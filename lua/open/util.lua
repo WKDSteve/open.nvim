@@ -162,6 +162,10 @@ function M.cmd_escape_unquoted(s)
   -- taken literally and `&` runs a command; it is a plain `%22` in a URL.
   s = s:gsub('"', "%%22")
   s = neutralise_percent(s)
+  -- With a space in it the argument is quoted when the command line is built, and a caret is literal in quotes.
+  s = s:gsub("[%s%c]", function(c)
+    return ("%%%02X"):format(c:byte())
+  end)
   return (s:gsub("([&|<>^])", "^%1"))
 end
 

@@ -74,7 +74,7 @@ local function default_browser_cmd(url, plat)
   if plat.is_win then
     return handler
   elseif plat.is_wsl then
-    if vim.fn.executable("wslview") == 1 then return { "wslview", url } end
+    -- not wslview: it puts the URL into the text of a PowerShell command
     if vim.fn.executable("rundll32.exe") == 1 then return handler end
     return { "cmd.exe", "/C", "start", '""', util.cmd_escape_unquoted(url) }
   elseif plat.is_mac then

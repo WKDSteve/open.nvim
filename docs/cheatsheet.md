@@ -93,7 +93,7 @@ require("open").setup({
 | Action | Windows | WSL | macOS | Linux |
 |---|---|---|---|---|
 | File manager | `explorer.exe /select,` | `explorer.exe` (via wslpath) | `open` / `open -R` | `xdg-open` / nautilus… |
-| Browser (default) | `cmd /C start` | `wslview` / `cmd /C start` | `open` | `xdg-open` |
+| Browser (default) | `rundll32` | `rundll32` / `cmd /C start` | `open` | `xdg-open` |
 | GUI text editor | `notepad.exe` | `notepad.exe` | `open -e` (TextEdit) | `xdg-open` / gedit… |
 | Detached spawn | `jobstart(detach)` | `jobstart(detach)` | `vim.system(detach)` | `vim.system(detach)` |
 
