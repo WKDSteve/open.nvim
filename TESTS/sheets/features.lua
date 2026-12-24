@@ -24,7 +24,7 @@ return {
       "command:Open safari",
     },
     docs = "docs/FEATURES/HANDLERS.md",
-    perf = "manual:starts an installed browser by its absolute path (Windows) or app name (macOS); a stand-in cannot take its place and a real browser window must not open in a sheet",
+    perf = "manual:starts an installed browser by its absolute path (Windows) or app name (macOS); a stand-in cannot take its place and a real browser window must not open in a sheet. Linux finds it on the PATH: the sheet open.named-browser",
   },
   {
     id = "open.filemanager",

@@ -43,7 +43,5 @@ return {
     },
   },
   judge = {},
-  manual = {
-    "Once in the real editor with images.nvim: <leader>oi on a PNG draws it in the window, no external viewer opens",
-  },
+  manual = {},
 }
