@@ -76,6 +76,14 @@ return function(H)
     started = without_terminal(function()
       registry.dispatch("terminal", context.resolve("path=" .. literal, "terminal", {}))
     end)
+    H.eq(started, literal, "terminal: a folder of exactly the typed name comes first")
+    vim.cmd("close")
+
+    vim.env.OPEN_NVIM_TYPED = other
+    started = without_terminal(function()
+      registry.dispatch("terminal", context.resolve("path=$OPEN_NVIM_TYPED", "terminal", {}))
+    end)
+    vim.env.OPEN_NVIM_TYPED = nil
     H.eq(started, other, "terminal: $VAR in a typed path is resolved")
     vim.cmd("close")
     started = without_terminal(function()
