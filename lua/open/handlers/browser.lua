@@ -3,7 +3,8 @@
 ---@description
 --- Registered handlers: browser, chrome, chromium, firefox, edge, brave,
 --- opera, safari.
---- Non-URL text is treated as a Google search query automatically.
+--- Non-URL text is treated as a Google search query automatically, except the
+--- name of a file that is not on disk: a path is not sent to a search engine.
 --- Local file paths are opened with the file:// scheme.
 
 local notify = require("lib.nvim.notify").create("[open.browser]")
@@ -17,7 +18,7 @@ local SEARCH_BASE = "https://www.google.com/search?q="
 ---Normalise context text to a URL.
 ---@internal
 ---@param ctx OpenNvim.Context
----@return string url
+---@return string|nil url nil (after a message) for a file that is not on disk
 local function to_url(ctx)
   local text = ctx.text
 
@@ -25,6 +26,11 @@ local function to_url(ctx)
 
   -- uri_from_fname: `#`, `?` and `%41` in a file name are not URL syntax
   if ctx.is_path then return vim.uri_from_fname(util.target_path(ctx)) end
+
+  if ctx.names_file then
+    notify.warn((ctx.is_buffer and "file is not saved: " or "no such file: ") .. text)
+    return nil
+  end
 
   return SEARCH_BASE .. util.url_encode(text)
 end
@@ -97,6 +103,7 @@ local function make_named_handler(key, desc, linux_candidates, mac_app, win_toke
     desc = desc,
     run = function(ctx)
       local url = to_url(ctx)
+      if not url then return false end
       local plat = platform.get()
       local cmd, err = named_browser_cmd(url, plat, linux_candidates, mac_app, win_token)
       if not cmd then
@@ -122,6 +129,7 @@ function M.register_all(register_fn)
     desc = "Open in the system default browser (plain text → Google search)",
     run = function(ctx)
       local url = to_url(ctx)
+      if not url then return false end
       local plat = platform.get()
       local cmd = default_browser_cmd(url, plat)
       local ok, err = util.run_detached(cmd, "browser")
@@ -197,6 +205,7 @@ function M.register_all(register_fn)
         return false
       end
       local url = to_url(ctx)
+      if not url then return false end
       local ok, err = util.run_detached({ "open", "-a", "Safari", url }, "safari")
       if ok then
         notify.info(url)

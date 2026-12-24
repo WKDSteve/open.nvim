@@ -329,8 +329,11 @@ function M.resolve(arg, target, signals)
   signals = signals or M.gather()
 
   local text
+  -- the text names a file or folder, whether it exists or not: never something to search the web for
+  local names_file = false
 
   if arg and arg ~= "" then
+    names_file = arg == "%" or arg == "cwd" or arg == "git" or arg:sub(1, 5) == "path="
     if arg == "%" then
       text = signals.buffer_path
     elseif arg == "cfile" then
@@ -346,6 +349,7 @@ function M.resolve(arg, target, signals)
       local ok_cfg, cfg = pcall(require, "open.config")
       local kw = ok_cfg and cfg.get().keywords and cfg.get().keywords[arg]
       if kw then
+        names_file = true
         -- Not `type(kw) == "function" and kw() or expand_path(tostring(kw))`:
         -- when kw() itself returns nil (e.g. pwsh_profile with neither pwsh
         -- nor powershell on PATH), that `and/or` idiom falls through to the
@@ -383,11 +387,12 @@ function M.resolve(arg, target, signals)
       end
     end
   elseif signals.tree_path then
-    text = signals.tree_path
+    text, names_file = signals.tree_path, true
   elseif PATH_TARGETS[target] then
     text = signals.cfile_path or signals.buffer_path
   else
     text = signals.visual or signals.cword or signals.buffer_path
+    names_file = not signals.visual and not signals.cword
   end
 
   if not text or text == "" then
@@ -407,6 +412,8 @@ function M.resolve(arg, target, signals)
     is_url = looks_like_url(text),
     is_path = path ~= nil,
     path = path,
+    names_file = names_file,
+    is_buffer = names_file and text == signals.buffer_path,
   }
 
   debug_log(

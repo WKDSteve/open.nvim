@@ -46,6 +46,8 @@
 ---@field is_url  boolean  True when text looks like a URL (http/https/ftp/www)
 ---@field is_path boolean  True when text resolves to an existing filesystem path
 ---@field path?   string   That path, absolute; `text` may be relative to the buffer's directory or hold `~` / `$VAR`
+---@field names_file? boolean True when `text` was given as a file or folder (`%`, `path=`, a tree node), on disk or not
+---@field is_buffer?  boolean True when that file is the one of the current buffer
 
 -- ---------------------------------------------------------------------------
 -- Signals

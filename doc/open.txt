@@ -347,7 +347,8 @@ default ~
 
 browser ~
   Open a URL in the system default browser.
-  Non-URL text is treated as a Google search query.
+  Non-URL text is treated as a Google search query, except the name of a file
+  that is not on disk (`%` in an unsaved buffer): that is a warning.
   Local file paths are wrapped in a `file://` scheme.
 
 chrome | chromium | firefox | edge | brave | opera | safari ~
