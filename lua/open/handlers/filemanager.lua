@@ -47,6 +47,12 @@ function M.register_all(register_fn)
 
       local fm = require("open.config").get().filemanager or {}
 
+      -- explorer.exe answers a path that is not there with an unrelated folder window, and reports nothing
+      if not fm.command and not vim.uv.fs_lstat(path) then
+        notify.error("Path does not exist: " .. path)
+        return false
+      end
+
       local ok, err = reveal_in_fm(path, {
         reveal = fm.reveal ~= false,
         command = fm.command,
