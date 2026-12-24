@@ -35,33 +35,6 @@ local function to_url(ctx)
   return SEARCH_BASE .. util.url_encode(text)
 end
 
--- File types the system opener runs instead of showing.
-local PROGRAMS = {}
-for ext in
-  ("app appref-ms application bat cmd com command cpl desktop exe gadget hta inf jar js jse lnk msc msi msp pif ps1 reg scf scr sct url vb vbe vbs workflow ws wsc wsf wsh"):gmatch(
-    "%S+"
-  )
-do
-  PROGRAMS[ext] = true
-end
-
----Whether `url` is a `file://` link to a program. The protocol handler of Windows starts such a file, so a link in the
----text of a buffer would run what it names.
----@internal
----@param url string
----@return boolean
-local function names_program(url)
-  if not url:lower():match("^file:") then return false end
-  -- with and without what follows a `#` or `?`: either can also be part of the file name
-  for _, part in ipairs({ url, (url:gsub("[?#].*$", "")) }) do
-    -- Windows ignores dots and spaces at the end of a name
-    local path = vim.uri_decode(part):gsub("[%. ]+$", "")
-    local ext = path:match("%.([^%./\\]+)$")
-    if ext and PROGRAMS[ext:lower()] then return true end
-  end
-  return false
-end
-
 ---Build the command vector for the system default browser.
 ---@internal
 ---@param url  string
@@ -157,8 +130,9 @@ function M.register_all(register_fn)
     run = function(ctx)
       local url = to_url(ctx)
       if not url then return false end
-      if ctx.is_url and names_program(url) then
-        notify.warn("not opened, the link names a program: " .. url)
+      local refused = ctx.is_url and util.refused_link(url)
+      if refused then
+        notify.warn(refused)
         return false
       end
       local plat = platform.get()

@@ -22,8 +22,13 @@ return function(H)
       "file:///C:/tmp/a.cmd?x=1#y",
       "file:///C:/tmp/a#b.exe",
     }) do
-      H.falsy(registry.dispatch("browser", { text = url, is_url = true }), url .. " is refused")
-      H.eq(#seen, 0, url .. " starts nothing")
+      for _, key in ipairs({ "browser", "default", "image" }) do
+        H.falsy(
+          registry.dispatch(key, { text = url, is_url = true }),
+          key .. ": " .. url .. " is refused"
+        )
+        H.eq(#seen, 0, key .. ": " .. url .. " starts nothing")
+      end
     end
 
     for i, url in ipairs({
@@ -37,6 +42,9 @@ return function(H)
       H.eq(#seen, i, url .. " is opened")
       H.eq(seen[i][3], url)
     end
+    local before = #seen
+    H.ok(registry.dispatch("default", { text = "file:///C:/tmp/a.html", is_url = true }))
+    H.eq(#seen, before + 1, "the default handler opens a document")
   end)
   platform.get = orig_get
   if not ok then error(err, 0) end
