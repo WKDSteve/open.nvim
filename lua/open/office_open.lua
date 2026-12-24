@@ -86,6 +86,30 @@ local function read_as_text(buf, path)
   vim.api.nvim_exec_autocmds("BufReadPost", { buffer = buf, modeline = true })
 end
 
+---The windows made by the running command (`:split report.docx`), until it is over.
+---@type table<integer, true>
+local new_windows = {}
+
+---Wipe the placeholder `buf` that was read into `win`. Wiping a buffer closes its windows as long as there is another
+---one: right for a split made for the document, but beside a tree it took the window the user was writing in. That
+---window gets `before` back, the buffer it showed.
+---@internal
+---@param buf integer
+---@param win integer
+---@param was_new boolean
+---@param before integer
+local function wipe_placeholder(buf, win, was_new, before)
+  if not vim.api.nvim_buf_is_valid(buf) then return end
+  local still_there = vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf
+  if still_there and not was_new and #vim.api.nvim_tabpage_list_wins(0) > 1 then
+    if before == buf or not vim.api.nvim_buf_is_valid(before) then
+      before = vim.api.nvim_create_buf(true, false)
+    end
+    pcall(vim.api.nvim_win_set_buf, win, before)
+  end
+  pcall(vim.api.nvim_buf_delete, buf, { force = true })
+end
+
 ---`BufReadCmd` callback: open externally, then wipe the placeholder buffer.
 ---A `.msg`/`.oft` without the OLE signature is read as a normal text buffer.
 ---@internal
@@ -117,10 +141,10 @@ local function on_read(args)
   -- placeholder. Wipe it so it doesn't linger as a fake "file" in the
   -- buffer/arglist; Neovim falls back to an empty [No Name] buffer if this
   -- was the only one open (e.g. `nvim report.docx` from a shell).
+  local win, before = vim.api.nvim_get_current_win(), vim.fn.bufnr("#")
+  local was_new = new_windows[win] == true
   vim.schedule(function()
-    if vim.api.nvim_buf_is_valid(args.buf) then
-      pcall(vim.api.nvim_buf_delete, args.buf, { force = true })
-    end
+    wipe_placeholder(args.buf, win, was_new, before)
   end)
 end
 
@@ -205,6 +229,16 @@ function M.setup(cfg)
     group = group,
     pattern = build_pattern(extensions),
     desc = "open.nvim: redirect MS Office documents to the system app",
+  })
+  autocmd.create("WinNew", function()
+    local win = vim.api.nvim_get_current_win()
+    new_windows[win] = true
+    vim.schedule(function()
+      new_windows[win] = nil
+    end)
+  end, {
+    group = group,
+    desc = "open.nvim: tell a split made for an Office document from a window that was there",
   })
 end
 

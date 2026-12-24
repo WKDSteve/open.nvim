@@ -97,6 +97,8 @@ placeholder buffer Neovim created for the read. Fires for `:e`, `gf`, a
 picker result, or a tree plugin's `<CR>` alike — `BufReadCmd` is Neovim's
 own read hook, not something any one caller opts into. A read without a
 window (`:vimgrep`, `bufload()`) gets the file as text and opens nothing.
+`WinNew` (same group) tells a split made for a document, which is closed
+again, from a window that was there, which stays.
 
 Set `office_open.enabled = false`, or `office_open.extensions = {}`, to
 disable it. See [docs/configuration.md](configuration.md#office_open).

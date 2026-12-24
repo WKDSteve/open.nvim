@@ -262,6 +262,9 @@ nvim-tree, and neo-tree — without that caller needing to know open.nvim
 exists. A read without a window (`:vimgrep`, `bufload()`) is the exception:
 nobody asked to see the file, so it is read as text and nothing opens.
 
+The window the document was opened in stays, with the buffer it showed
+before; a split made for the document (`:split report.docx`) is closed.
+
 Neovim's own zipPlugin reads `.docx`, `.xlsx`, `.pptx`, `.odt` and the other
 zip-based formats as archives (`g:zipPlugin_ext`), and its `BufReadCmd`
 would fire first. office_open removes zipPlugin's read for the configured
