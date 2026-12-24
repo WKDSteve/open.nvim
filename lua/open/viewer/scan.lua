@@ -78,7 +78,10 @@ end
 ---@return boolean
 function M.is_url(target)
   if not target or target == "" then return false end
-  return target:match("^%a[%w+.-]*://") ~= nil or target:match("^www%.") ~= nil
+  return target:match("^%a[%w+.-]*://") ~= nil
+    or target:match("^www%.") ~= nil
+    -- no `//`, and no file name either
+    or target:lower():match("^mailto:") ~= nil
 end
 
 --- Is `target` a bare in-document anchor (`#heading`)?
