@@ -29,6 +29,21 @@ local function resolve_dir(ctx)
   return vim.fn.fnamemodify(expanded, ":h")
 end
 
+---Make `dir` the current directory of the window.
+---@internal
+---@param dir string
+local function window_dir(dir)
+  if dir:find("$", 1, true) then
+    -- `:lcd` puts a variable's value in for `$NAME`, escaped or not. libuv takes the name as it is, and `:lcd .` keeps
+    -- it for this window. The first `:lcd .` lets Neovim remember the directory the other windows go back to.
+    vim.cmd("lcd .")
+    assert(vim.uv.chdir(dir))
+    vim.cmd("lcd .")
+    return
+  end
+  vim.cmd("lcd " .. vim.fn.fnameescape(dir))
+end
+
 ---@param register_fn fun(h: OpenNvim.Handler): boolean
 function M.register_all(register_fn)
   register_fn({
@@ -43,7 +58,7 @@ function M.register_all(register_fn)
 
       local ok, run_err = pcall(function()
         vim.cmd("botright split")
-        vim.cmd("lcd " .. vim.fn.fnameescape(dir))
+        window_dir(dir)
         vim.cmd("terminal")
         vim.cmd("startinsert")
       end)
