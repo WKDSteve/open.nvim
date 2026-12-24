@@ -86,10 +86,10 @@ local function check_executables()
       vim.health.warn("notepad.exe not on PATH")
     end
   elseif p.is_wsl then
-    if exe("wslview") then
-      vim.health.ok("wslview available (browser fallback)")
+    if exe("rundll32.exe") then
+      vim.health.ok("rundll32.exe available (default browser)")
     else
-      vim.health.info("wslview not found — will use cmd.exe /C start")
+      vim.health.info("rundll32.exe not found — will use cmd.exe /C start")
     end
     if exe("wslpath") then
       vim.health.ok("wslpath available (filemanager path conversion)")

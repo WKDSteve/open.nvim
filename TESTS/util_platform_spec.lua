@@ -95,6 +95,11 @@ return function(H)
       "a%22^&calc",
       "a quote cannot open cmd.exe's quoted mode"
     )
+    H.eq(
+      util.cmd_escape_unquoted("a b&c\td\ne"),
+      "a%20b^&c%09d%0Ae",
+      "white space is encoded, so carets stay escapes"
+    )
   end
 
   -- platform.get: cached, shaped, boolean fields ---------------------------------

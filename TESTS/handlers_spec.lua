@@ -207,7 +207,7 @@ return function(H)
       return { is_win = false, is_wsl = true, is_mac = false, is_linux = true }
     end
     handlers.browser.run({ text = "https://x.dev&y=1", is_url = true, is_path = false })
-    H.eq(seen_cmd[1], "cmd.exe", "WSL with no wslview/explorer falls back to cmd.exe /C start")
+    H.eq(seen_cmd[1], "cmd.exe", "WSL with no rundll32 falls back to cmd.exe /C start")
     H.contains(
       table.concat(seen_cmd, " "),
       "^&",
