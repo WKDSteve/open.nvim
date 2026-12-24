@@ -164,30 +164,25 @@ end
 -- Formatting
 -- ---------------------------------------------------------------------------
 
---- Shorten `s` to at most `max` display cells, eliding the middle of a path.
+--- Shorten `s` to at most `max` display cells. The end stays: it is the part that identifies the target, and two
+--- links into folders of one tree would look the same without it. Cut between characters, never inside one.
+---
+--- Not `lib.nvim.fs.path_shorten`: it counts bytes, not cells, and takes the `//host` out of a URL.
 ---@internal
 ---@param s string
 ---@param max integer
 ---@return string
 local function shorten(s, max)
-  if max < 4 or vim.fn.strdisplaywidth(s) <= max then return s end
-  local ok, mod = pcall(require, "lib.nvim.fs.path_shorten")
-  if ok then
-    local fn = type(mod) == "function" and mod or (type(mod) == "table" and mod.shorten)
-    if type(fn) == "function" then
-      local ok2, short = pcall(fn, s, { max_len = max, style = "fit" })
-      if
-        ok2
-        and type(short) == "string"
-        and short ~= ""
-        and vim.fn.strdisplaywidth(short) <= max
-      then
-        return short
-      end
-    end
+  local width = vim.fn.strdisplaywidth
+  if max < 4 or width(s) <= max then return s end
+  local budget = max - width("…")
+  -- a character has one cell or more (a composing one goes with the one before it), so no more than `budget` can stay
+  local from = math.max(0, vim.fn.strchars(s, true) - budget)
+  local tail = vim.fn.strcharpart(s, from, budget, true)
+  while width(tail) > budget do
+    tail = vim.fn.strcharpart(tail, 1, budget, true)
   end
-  -- Fallback: keep the tail, which is the part that identifies the target.
-  return "…" .. s:sub(-(max - 1))
+  return "…" .. tail
 end
 
 --- Right-pad `s` to `w` display cells.
