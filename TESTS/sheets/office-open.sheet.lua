@@ -39,6 +39,6 @@ return {
   },
   judge = {},
   manual = {
-    "Once in the real editor: :e on a .docx opens Word (or the registered app), the editor keeps its buffers",
+    "Once in the real editor: :e on a .docx opens Word (or the registered app)",
   },
 }
