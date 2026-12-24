@@ -174,7 +174,9 @@ function M.from_line(line, lnum, opts)
     if not s then break end
     target = target:sub(2, -2)
     if target and target ~= "" then
-      local raw = strip_angle_brackets(trim(target))
+      -- `[a](url "title")`
+      local bare = trim(target):gsub('%s+"[^"]*"$', ""):gsub("%s+'[^']*'$", "")
+      local raw = strip_angle_brackets(bare)
       out[#out + 1] = {
         display = ("[%s](%s)"):format(text, raw),
         raw_target = raw,
