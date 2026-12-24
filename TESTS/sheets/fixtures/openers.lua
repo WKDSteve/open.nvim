@@ -47,7 +47,7 @@ local function as_plain_linux()
   )
 end
 
----Quiet messages, the Windows stand-in workaround, and a fresh folder as the working directory.
+---Quiet messages, the Windows programs by the name of their stand-in, and a fresh folder as the working directory.
 ---@return string dir
 function M.prepare()
   vim.opt.shortmess:append("I")
