@@ -165,8 +165,8 @@ Following a markdown link lands you in an editable buffer, not in Explorer.
 A `file.md#heading` target jumps to that heading after opening.
 
 Columns are aligned across the whole result set and shortened to fit the
-window: local targets are shown relative to the cwd, and long paths are
-elided in the middle rather than pushing the target off the right edge.
+window: local targets are shown relative to the cwd, and long ones lose
+their beginning (`…guide/index.md`): the end is what tells two of them apart.
 
 ### Outputs
 

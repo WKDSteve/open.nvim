@@ -207,6 +207,27 @@ return function(H)
     )
   end
 
+  -- labels: a long name is cut between characters, and uses the width it has -----------------------------------------
+  do
+    local names = {
+      ("ü"):rep(120) .. "x.md", -- two bytes, one cell
+      ("日本"):rep(60) .. "x.md", -- three bytes, two cells
+      "x" .. ("e\204\129"):rep(120) .. "x.md", -- a composing accent
+    }
+    for i, name in ipairs(names) do
+      for width = 60, 63 do
+        local label = viewer.labels({
+          link({ kind = "file", target = "/docs/" .. name, file = "/a.md", is_url = false }),
+        }, width)[1]
+        local case = ("name %d at width %d"):format(i, width)
+        H.eq(#vim.fn.substitute(label, "[[:print:]]", "", "g"), 0, case .. ": whole characters")
+        H.contains(label, "x.md", case .. ": the end stays")
+        local cells = vim.fn.strdisplaywidth(label)
+        H.ok(cells <= width and cells >= width - 1, case .. ": as wide as it may be, not " .. cells)
+      end
+    end
+  end
+
   -- labels: a huge list still produces bounded rows --------------------------
   do
     local links = {}
