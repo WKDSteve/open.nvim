@@ -81,6 +81,7 @@ question each page answers.
 - [Integrations](docs/integrations.md) — which other plugins this reaches, which it supersedes, and what changes when one is absent.
 - [Health check](docs/health-check.md) — what `:checkhealth open` reports, and how to read it.
 - [Contributing](docs/CONTRIBUTING.md) — ground rules, project layout, and how to add a handler.
+- [Glossary](docs/GLOSSARY.md) — the words this plugin uses, with references.
 - [Feedback](https://github.com/WKDSteve/open.nvim/issues) — bugs, feature requests and usage questions; broader discussion in [Discussions](https://github.com/WKDSteve/open.nvim/discussions).
 
 `:help open` is the same reference inside the editor.
