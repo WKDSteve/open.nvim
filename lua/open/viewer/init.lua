@@ -323,8 +323,10 @@ function M.open(lk)
 
   if lk.is_url or scan.is_url(lk.target) then
     local target = lk.target
-    -- A bare "www.x" has no scheme; the browser handler needs one.
-    if not target:match("^%a[%w+.-]*:") then target = "https://" .. target end
+    -- A bare "www.x" has no scheme; the browser handler needs one. The `:` of "www.x:8080" starts a port.
+    if not target:match("^%a[%w+.-]*:") or target:match("^www%.") then
+      target = "https://" .. target
+    end
     registry.dispatch(c.default_browser, { text = target, is_url = true, is_path = false })
     return
   end

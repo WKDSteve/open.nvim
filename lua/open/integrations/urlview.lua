@@ -22,7 +22,10 @@ local M = {}
 local function sanitize_url(raw_url)
   local url = vim.trim(raw_url or "")
   if url == "" then return nil end
-  if not url:match("^%a[%w+.-]*:") then url = "http://" .. url end
+  -- `localhost:3000` and `example.com:8080/x` are a host and a port, not a scheme
+  local host = url:match("^([%w.-]+):%d+$") or url:match("^([%w.-]+):%d+[/?#]")
+  local port = host ~= nil and (host:find(".", 1, true) ~= nil or host:lower() == "localhost")
+  if port or not url:match("^%a[%w+.-]*:") then url = "http://" .. url end
   return url
 end
 
