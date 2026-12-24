@@ -399,7 +399,10 @@ function M.resolve(arg, target, signals)
     elseif arg == "git" then
       text = resolve_git_root()
     elseif arg:sub(1, 5) == "path=" then
-      text = require("lib.nvim.cross.fs.expand_path")(arg:sub(6))
+      -- a file of exactly that name first, as in resolve_existing_path: `$` and `%` are ordinary characters in one
+      local literal = arg:sub(6)
+      text = vim.uv.fs_stat(literal) and literal
+        or require("lib.nvim.cross.fs.expand_path")(literal)
     else
       -- Check named scope keywords before falling back to verbatim text.
       local ok_cfg, cfg = pcall(require, "open.config")
