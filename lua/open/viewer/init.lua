@@ -330,8 +330,12 @@ function M.open(lk)
   end
 
   -- Split a trailing "#anchor" back off: it is not part of the filename, but
-  -- the heading it names is worth jumping to once the file is open.
-  local path, frag = lk.target:match("^([^#]*)(#.+)$")
+  -- the heading it names is worth jumping to once the file is open. A `#` in a
+  -- folder name (`C#/notes.md`) is part of the path.
+  local path, frag
+  if not vim.uv.fs_stat(lk.target) then
+    path, frag = lk.target:match("^(.*)(#[^#/\\]*)$")
+  end
   path = path or lk.target
 
   if vim.fn.isdirectory(path) == 1 then
