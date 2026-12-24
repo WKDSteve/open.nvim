@@ -59,6 +59,35 @@ local function should_redirect(path)
   return head == OLE_SIGNATURE
 end
 
+---`:read ++edit` of the path as it is: neither `$NAME` nor a line break in it means anything here.
+---
+---nvim_cmd() of Neovim 0.11 takes `++edit` for a part of the name, so there it goes through `:execute` with the escaped
+---name. On Windows no escape keeps `:read` from expanding `$NAME` or a pair of backticks (a backslash separates folders
+---there), and it would read another file: a copy with a plain name is read instead.
+---@internal
+---@param path string
+local function read_literal(path)
+  local mods = { silent = true, keepalt = true }
+  if vim.fn.has("nvim-0.12") == 1 then
+    vim.api.nvim_cmd({
+      cmd = "read",
+      args = { "++edit " .. path },
+      magic = { file = false, bar = false },
+      mods = mods,
+    }, {})
+    return
+  end
+  local copy = vim.fn.has("win32") == 1 and vim.fn.tempname() or nil
+  if copy then assert(vim.uv.fs_copyfile(path, copy)) end
+  local ok, err = pcall(vim.api.nvim_cmd, {
+    cmd = "execute",
+    args = { vim.fn.string("read ++edit " .. vim.fn.fnameescape(copy or path)) },
+    mods = mods,
+  }, {})
+  if copy then vim.uv.fs_unlink(copy) end
+  if not ok then error(err, 0) end
+end
+
 ---Buffers whose read failed, with the 'buftype' they had.
 ---@type table<integer, string>
 local unread = {}
@@ -80,14 +109,7 @@ local function read_as_text(buf, path)
     local undolevels = get("undolevels", { scope = "local" })
     set("undolevels", -1, { scope = "local" })
     local read, why = pcall(function()
-      -- `++edit` is an option of the command line: nvim_cmd() of Neovim 0.11 takes it for a part of the name.
-      -- `:execute` with the escaped name reads the path as it is: neither `$NAME` nor a line break in it means
-      -- anything here.
-      vim.api.nvim_cmd({
-        cmd = "execute",
-        args = { vim.fn.string("read ++edit " .. vim.fn.fnameescape(path)) },
-        mods = { silent = true, keepalt = true },
-      }, {})
+      read_literal(path)
       vim.cmd("silent 1delete _")
     end)
     set("undolevels", undolevels, { scope = "local" })
