@@ -55,6 +55,27 @@ return function(H)
         )
       end
 
+      -- a file that is not on disk is no search text: its path does not leave the machine
+      local missing = dir .. "/new.html"
+      for _, c in ipairs({
+        { "%", { buffer_path = missing } },
+        { nil, { buffer_path = missing } },
+        { "path=" .. missing, {} },
+        { nil, { tree_path = missing } },
+      }) do
+        local before = #seen
+        for _, target in ipairs({ "browser", "firefox" }) do
+          H.eq(
+            registry.dispatch(target, context.resolve(c[1], target, c[2])),
+            false,
+            target .. ": nothing to open for " .. tostring(c[1])
+          )
+        end
+        H.eq(#seen, before, "nothing was started for " .. tostring(c[1]))
+      end
+      registry.dispatch("browser", context.resolve(nil, "browser", { cword = "two words" }))
+      H.contains(seen[#seen], "search?q=two", "other text is still searched for")
+
       -- `$HOME.md` stays that name for the handlers inside Neovim
       registry.dispatch(
         "split",
