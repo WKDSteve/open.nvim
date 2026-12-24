@@ -55,7 +55,8 @@ end
 ---@return boolean|nil ok  what `open` returned; nil while the question is open; false when nobody can be asked
 function M.ask_program(ctx, open)
   if not (ctx.from_buffer and ctx.path) then return open() end
-  return require("open.ask_program").before(ctx.path, open)
+  local warn = require("lib.nvim.notify").create("[open]").warn
+  return require("lib.nvim.fs.open.ask_program")(ctx.path, open, warn)
 end
 
 -- ---------------------------------------------------------------------------
