@@ -59,30 +59,51 @@ local function should_redirect(path)
   return head == OLE_SIGNATURE
 end
 
+---Buffers whose read failed, with the 'buftype' they had.
+---@type table<integer, string>
+local unread = {}
+
 ---Do the read Neovim skipped because a `BufReadCmd` matched: load `path`
 ---into `buf` as `:edit` would (fileformat/encoding via `++edit`), leave it
 ---unmodified without an undo step, then fire BufReadPost so filetype
 ---detection and the user's BufRead autocmds run.
+---
+---A read that fails leaves an empty buffer under the name of a file that is not empty: it is told, and
+---`buftype` "nowrite" keeps `:w!` from emptying the file. The next read that works takes that back.
 ---@internal
 ---@param buf integer
 ---@param path string
 local function read_as_text(buf, path)
   local set, get = vim.api.nvim_set_option_value, vim.api.nvim_get_option_value
-  vim.api.nvim_buf_call(buf, function()
+  local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
     -- The local value (-123456 = "use the global one") is put back as it was.
     local undolevels = get("undolevels", { scope = "local" })
     set("undolevels", -1, { scope = "local" })
-    -- The path as it is: neither `$NAME` nor a line break in it means anything here.
-    vim.api.nvim_cmd({
-      cmd = "read",
-      args = { "++edit " .. path },
-      magic = { file = false, bar = false },
-      mods = { silent = true, keepalt = true },
-    }, {})
-    vim.cmd("silent 1delete _")
+    local read, why = pcall(function()
+      -- `++edit` is an option of the command line: nvim_cmd() of Neovim 0.11 takes it for a part of the name.
+      -- `:execute` with the escaped name reads the path as it is: neither `$NAME` nor a line break in it means
+      -- anything here.
+      vim.api.nvim_cmd({
+        cmd = "execute",
+        args = { vim.fn.string("read ++edit " .. vim.fn.fnameescape(path)) },
+        mods = { silent = true, keepalt = true },
+      }, {})
+      vim.cmd("silent 1delete _")
+    end)
     set("undolevels", undolevels, { scope = "local" })
+    if not read then error(why, 0) end
   end)
   set("modified", false, { buf = buf })
+  if not ok then
+    if unread[buf] == nil then unread[buf] = get("buftype", { buf = buf }) end
+    set("buftype", "nowrite", { buf = buf })
+    notify.error(("Cannot read %s: %s"):format(path, err))
+    return
+  end
+  if unread[buf] then
+    set("buftype", unread[buf], { buf = buf })
+    unread[buf] = nil
+  end
   vim.api.nvim_exec_autocmds("BufReadPost", { buffer = buf, modeline = true })
 end
 

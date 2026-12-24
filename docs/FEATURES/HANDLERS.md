@@ -25,7 +25,9 @@ Fires on any read of a matching path — `:e`, `gf`, a picker, a tree
 plugin's `<CR>` — not only `:Open default`. A `.msg` or `.oft` is only
 redirected when its first 8 bytes are the OLE compound file signature
 (`D0 CF 11 E0 A1 B1 1A E1`); a text file with that extension (a ROS message
-file, for example) is read into a normal buffer.
+file, for example) is read into a normal buffer. When that read fails, a
+message says so and the empty buffer cannot be written (`buftype` is
+`nowrite`), so `:w!` does not empty the file; `:edit` tries again.
 
 - **Module:** `open/office_open.lua`
 - **Autocmds:** [`../BINDINGS.md#autocmds`](../BINDINGS.md#autocmds)
