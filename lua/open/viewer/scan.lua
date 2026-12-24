@@ -114,15 +114,29 @@ function M.resolve(target, base_dir)
   path = path or target
   frag = frag or ""
   if path == "" then return target end
-  if is_absolute(path) then
-    -- lib.nvim.cross.fs.expand_path, not vim.fn.expand() (SEC-34): `path`
-    -- is a markdown link target parsed out of buffer text, so a backtick
-    -- span in it must not run through &shell.
-    local expand_path = require("lib.nvim.cross.fs.expand_path")
-    return vim.fs.normalize(vim.fn.fnamemodify(expand_path(path), ":p")) .. frag
+
+  ---@param p string
+  ---@return string|nil
+  local function full(p)
+    if is_absolute(p) then
+      -- lib.nvim.cross.fs.expand_path, not vim.fn.expand() (SEC-34): `p`
+      -- is a markdown link target parsed out of buffer text, so a backtick
+      -- span in it must not run through &shell.
+      local expand_path = require("lib.nvim.cross.fs.expand_path")
+      return vim.fs.normalize(vim.fn.fnamemodify(expand_path(p), ":p"))
+    end
+    if not base_dir or base_dir == "" then return nil end
+    return vim.fs.normalize(vim.fn.fnamemodify(base_dir .. "/" .. p, ":p"))
   end
-  if not base_dir or base_dir == "" then return target end
-  return vim.fs.normalize(vim.fn.fnamemodify(base_dir .. "/" .. path, ":p")) .. frag
+
+  local abs = full(path)
+  if not abs then return target end
+  -- `my%20notes.md` is how a link spells a space; a file of that very name wins
+  if path:find("%%%x%x") and not vim.uv.fs_stat(abs) then
+    local decoded = full(vim.uri_decode(path))
+    if decoded and vim.uv.fs_stat(decoded) then abs = decoded end
+  end
+  return abs .. frag
 end
 
 --- Does `tok` look like a filesystem path, and does it exist?
