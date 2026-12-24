@@ -148,8 +148,9 @@ end
 ---`$HOME.md`), then with `~` and variables expanded, then relative to the current buffer's directory.
 ---@internal
 ---@param candidate string|nil
+---@param as_is boolean|nil  the name is a finished path (a buffer, the cwd, `path=` once resolved): nothing to expand
 ---@return string|nil
-local function resolve_existing_path(candidate)
+local function resolve_existing_path(candidate, as_is)
   if type(candidate) ~= "string" or candidate == "" then return nil end
 
   -- lib.nvim.cross.fs.expand_path, not vim.fn.expand(): `candidate` is
@@ -158,8 +159,10 @@ local function resolve_existing_path(candidate)
   -- substitution besides treating `%`/`#`/`<cfile>` as Vim specials
   -- (SEC-34). expand_path only expands `~` and environment variables.
   if vim.uv.fs_stat(candidate) then return absolute(candidate) end
-  local expanded = require("lib.nvim.cross.fs.expand_path")(candidate)
-  if expanded ~= "" and vim.uv.fs_stat(expanded) then return absolute(expanded) end
+  if not as_is then
+    local expanded = require("lib.nvim.cross.fs.expand_path")(candidate)
+    if expanded ~= "" and vim.uv.fs_stat(expanded) then return absolute(expanded) end
+  end
 
   local bufdir = vim.fn.expand("%:p:h")
   if bufdir ~= "" then
@@ -180,13 +183,17 @@ end
 ---@return string|nil
 local function resolve_git_root()
   -- Pure filesystem walk instead of spawning `git rev-parse --show-toplevel`.
-  -- The subprocess blocked the UI thread on every :Open resolution; vim.fs.find
+  -- The subprocess blocked the UI thread on every :Open resolution; the walk
   -- only issues stat() calls. `.git` matches both the directory and the gitfile
-  -- form used by worktrees and submodules.
-  local found = vim.fs.find(".git", { path = vim.fn.getcwd(), upward = true, limit = 1 })
-  if not (found and found[1]) then return nil end
-  local dir = vim.fs.dirname(found[1])
-  return (dir and dir ~= "") and dir or nil
+  -- form used by worktrees and submodules. Not vim.fs.find: it puts a variable's
+  -- value in for a directory called `$NAME` and walks up from another one.
+  local dir = vim.fn.getcwd():gsub("\\", "/")
+  while dir do
+    if vim.uv.fs_stat((dir:gsub("/$", "")) .. "/.git") then return dir end
+    local parent = vim.fs.dirname(dir)
+    dir = parent ~= dir and parent or nil
+  end
+  return nil
 end
 
 -- ---------------------------------------------------------------------------
@@ -402,7 +409,7 @@ function M.resolve(arg, target, signals)
 
   local text
   -- the text names a file or folder, whether it exists or not: never something to search the web for
-  local names_file = false
+  local names_file
   -- the text under the cursor or the selection says what is opened, not the user or a tree
   local from_buffer = arg == "cfile"
 
@@ -467,7 +474,7 @@ function M.resolve(arg, target, signals)
     text, names_file = signals.tree_path, true
   elseif PATH_TARGETS[target] then
     from_buffer = signals.cfile_path ~= nil
-    text = signals.cfile_path or signals.buffer_path
+    text, names_file = signals.cfile_path or signals.buffer_path, true
   else
     text = signals.visual or signals.cword or signals.buffer_path
     names_file = not signals.visual and not signals.cword
@@ -494,7 +501,7 @@ function M.resolve(arg, target, signals)
     return nil
   end
 
-  local path = resolve_existing_path(text)
+  local path = resolve_existing_path(text, names_file)
   local ctx = {
     text = text,
     is_url = looks_like_url(text),
