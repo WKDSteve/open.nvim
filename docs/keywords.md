@@ -5,6 +5,9 @@ argument to any handler: `:Open <handler> <keyword>`.
 
 All keywords support tab-completion.
 
+`~/.config` below stands for `$XDG_CONFIG_HOME` when that is set (except for
+starship, which does not read it); `nvim_init` is `stdpath("config")`.
+
 ## Table of content
 
 - [Shell profiles](#shell-profiles)

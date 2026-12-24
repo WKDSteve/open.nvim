@@ -335,7 +335,10 @@ function M.open(lk)
   path = path or lk.target
 
   if vim.fn.isdirectory(path) == 1 then
-    registry.dispatch(c.default_filemanager, { text = path, is_url = false, is_path = true })
+    registry.dispatch(
+      c.default_filemanager,
+      { text = path, is_url = false, is_path = true, path = path }
+    )
     return
   end
 
@@ -344,7 +347,10 @@ function M.open(lk)
     return
   end
 
-  registry.dispatch(conf.open_file or "split", { text = path, is_url = false, is_path = true })
+  registry.dispatch(
+    conf.open_file or "split",
+    { text = path, is_url = false, is_path = true, path = path }
+  )
 
   if frag then
     -- Best-effort heading jump; a missing anchor just leaves the cursor put.

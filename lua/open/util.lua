@@ -11,6 +11,21 @@
 local M = {}
 
 -- ---------------------------------------------------------------------------
+-- Target path
+-- ---------------------------------------------------------------------------
+
+---The path a handler works on: the one the context found on disk, else the text with `~` and variables expanded.
+---
+---expand_path, not vim.fn.expand: the text is a visual selection, <cWORD>, or the verbatim `:Open` scope argument,
+---and vim.fn.expand() runs a backtick span through &shell as command substitution besides treating
+---`%`/`#`/`<cfile>` as Vim specials (SEC-34).
+---@param ctx OpenNvim.Context
+---@return string
+function M.target_path(ctx)
+  return ctx.path or require("lib.nvim.cross.fs.expand_path")(ctx.text)
+end
+
+-- ---------------------------------------------------------------------------
 -- Process spawning
 -- ---------------------------------------------------------------------------
 
