@@ -97,4 +97,30 @@ return function(H)
       "git: the repository of the current directory"
     )
   end)
+
+  -- a file that is not on disk ------------------------------------------------
+  with_folders(function(literal, other)
+    H.write(other .. "/new.md", "foreign")
+    local missing = literal .. "/new.md"
+    for _, c in ipairs({
+      { "%", { buffer_path = missing } },
+      { nil, { buffer_path = missing } },
+      { nil, { tree_path = missing } },
+      { "path=$" .. VAR .. "_BASE/new.md", {} },
+    }) do
+      local ctx = context.resolve(c[1], "split", c[2])
+      H.eq(ctx.path, nil, "nothing is found for a file that is not saved")
+      H.eq(registry.dispatch("split", ctx), false, "and no other file is opened for it")
+    end
+    H.eq(
+      context.resolve("path=" .. missing, "split", {}).path,
+      other .. "/new.md",
+      "a typed path resolves $VAR"
+    )
+    H.eq(
+      context.resolve("cfile", "split", { cfile = missing }).path,
+      other .. "/new.md",
+      "a path in the text of a buffer resolves $VAR"
+    )
+  end)
 end

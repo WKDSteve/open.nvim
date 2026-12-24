@@ -96,8 +96,9 @@ end
 ---`$HOME.md`), then with `~` and variables expanded, then relative to the current buffer's directory.
 ---@internal
 ---@param candidate string|nil
+---@param as_is boolean|nil  the name is a finished path (a buffer, the cwd, `path=` once resolved): nothing to expand
 ---@return string|nil
-local function resolve_existing_path(candidate)
+local function resolve_existing_path(candidate, as_is)
   if type(candidate) ~= "string" or candidate == "" then return nil end
 
   -- lib.nvim.cross.fs.expand_path, not vim.fn.expand(): `candidate` is
@@ -106,8 +107,10 @@ local function resolve_existing_path(candidate)
   -- substitution besides treating `%`/`#`/`<cfile>` as Vim specials
   -- (SEC-34). expand_path only expands `~` and environment variables.
   if vim.uv.fs_stat(candidate) then return absolute(candidate) end
-  local expanded = require("lib.nvim.cross.fs.expand_path")(candidate)
-  if expanded ~= "" and vim.uv.fs_stat(expanded) then return absolute(expanded) end
+  if not as_is then
+    local expanded = require("lib.nvim.cross.fs.expand_path")(candidate)
+    if expanded ~= "" and vim.uv.fs_stat(expanded) then return absolute(expanded) end
+  end
 
   local bufdir = vim.fn.expand("%:p:h")
   if bufdir ~= "" then
@@ -334,7 +337,7 @@ function M.resolve(arg, target, signals)
 
   local text
   -- the text names a file or folder, whether it exists or not: never something to search the web for
-  local names_file = false
+  local names_file
 
   if arg and arg ~= "" then
     names_file = arg == "%" or arg == "cwd" or arg == "git" or arg:sub(1, 5) == "path="
@@ -393,7 +396,7 @@ function M.resolve(arg, target, signals)
   elseif signals.tree_path then
     text, names_file = signals.tree_path, true
   elseif PATH_TARGETS[target] then
-    text = signals.cfile_path or signals.buffer_path
+    text, names_file = signals.cfile_path or signals.buffer_path, true
   else
     text = signals.visual or signals.cword or signals.buffer_path
     names_file = not signals.visual and not signals.cword
@@ -410,7 +413,7 @@ function M.resolve(arg, target, signals)
     return nil
   end
 
-  local path = resolve_existing_path(text)
+  local path = resolve_existing_path(text, names_file)
   local ctx = {
     text = text,
     is_url = looks_like_url(text),
