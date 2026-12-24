@@ -135,15 +135,18 @@ function M.register_all(register_fn)
         notify.warn(refused)
         return false
       end
-      local plat = platform.get()
-      local cmd = default_browser_cmd(url, plat)
-      local ok, err = util.run_detached(cmd, "browser")
-      if ok then
-        notify.info(url)
-      else
-        notify.error(err or "could not launch the default browser")
-      end
-      return ok
+      -- a file goes to the system's handler too, not to a program that is sure to be a browser
+      return util.ask_program(ctx, function()
+        local plat = platform.get()
+        local cmd = default_browser_cmd(url, plat)
+        local ok, err = util.run_detached(cmd, "browser")
+        if ok then
+          notify.info(url)
+        else
+          notify.error(err or "could not launch the default browser")
+        end
+        return ok
+      end)
     end,
   })
 

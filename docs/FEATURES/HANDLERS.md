@@ -15,7 +15,12 @@ A `file:` link in the text of a buffer that names a program, or a file on anothe
 computer, is reported and not opened (`lib.nvim.fs.open.is_program`). The
 `browser` and `image` handlers do the same.
 
-- **Module:** `open/handlers/default.lua`
+A path in the text (under the cursor, or selected) that leads to a file the system
+would run is asked about first by these handlers: the question shows the full path
+and starts on "No". A file you name yourself (`path=…`, `%`) or one from a tree is
+opened without a question.
+
+- **Module:** `open/handlers/default.lua`, `open/ask_program.lua`
 - **Usercmds:** `:Open default`
 
 ## Office document auto-redirect

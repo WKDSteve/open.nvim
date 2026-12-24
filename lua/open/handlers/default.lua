@@ -17,7 +17,7 @@ local M = {}
 ---Shared run() body for the "default" handler key.
 ---@internal
 ---@param ctx OpenNvim.Context
----@return boolean
+---@return boolean|nil
 local function run(ctx)
   local missing = require("open.util").missing_path(ctx)
   if missing then
@@ -31,13 +31,15 @@ local function run(ctx)
     return false
   end
 
-  local ok, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
-  if ok then
-    notify.info(ctx.text)
-  else
-    notify.error(err or ("Cannot determine how to open: " .. ctx.text))
-  end
-  return ok
+  return require("open.util").ask_program(ctx, function()
+    local ok, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
+    if ok then
+      notify.info(ctx.text)
+    else
+      notify.error(err or ("Cannot determine how to open: " .. ctx.text))
+    end
+    return ok
+  end)
 end
 
 ---@param register_fn fun(h: OpenNvim.Handler): boolean

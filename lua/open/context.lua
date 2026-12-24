@@ -410,6 +410,8 @@ function M.resolve(arg, target, signals)
   local text
   -- the text names a file or folder, whether it exists or not: never something to search the web for
   local names_file
+  -- the text under the cursor or the selection says what is opened, not the user or a tree
+  local from_buffer = arg == "cfile"
 
   if arg and arg ~= "" then
     names_file = arg == "%" or arg == "cwd" or arg == "git" or arg:sub(1, 5) == "path="
@@ -472,9 +474,11 @@ function M.resolve(arg, target, signals)
     text, names_file = signals.tree_path, true
   elseif PATH_TARGETS[target] then
     text, names_file = signals.cfile_path or signals.buffer_path, true
+    from_buffer = signals.cfile_path ~= nil
   else
     text = signals.visual or signals.cword or signals.buffer_path
     names_file = not signals.visual and not signals.cword
+    from_buffer = not names_file
     -- the text editor gets the text as it stands
     if target ~= "notepad" and target ~= "editor" then
       if signals.visual then
@@ -505,6 +509,7 @@ function M.resolve(arg, target, signals)
     path = path,
     names_file = names_file,
     is_buffer = names_file and text == signals.buffer_path,
+    from_buffer = from_buffer,
   }
 
   debug_log(

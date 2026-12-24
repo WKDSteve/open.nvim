@@ -49,6 +49,15 @@ function M.refused_link(text)
   return why and ("not opened, the link " .. why .. ": " .. text) or nil
 end
 
+---Call `open`, after a question when the text of a buffer names a file on disk that the system would run.
+---@param ctx OpenNvim.Context
+---@param open fun(): boolean
+---@return boolean|nil ok  what `open` returned; nil while the question is open; false when nobody can be asked
+function M.ask_program(ctx, open)
+  if not (ctx.from_buffer and ctx.path) then return open() end
+  return require("open.ask_program").before(ctx.path, open)
+end
+
 -- ---------------------------------------------------------------------------
 -- Process spawning
 -- ---------------------------------------------------------------------------

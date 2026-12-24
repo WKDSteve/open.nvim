@@ -48,6 +48,7 @@
 ---@field path?   string   That path, absolute; `text` may be relative to the buffer's directory or hold `~` / `$VAR`
 ---@field names_file? boolean True when `text` was given as a file or folder (`%`, `path=`, a tree node), on disk or not
 ---@field is_buffer?  boolean True when that file is the one of the current buffer
+---@field from_buffer? boolean True when the text under the cursor or the selection named it, not the user or a tree
 
 -- ---------------------------------------------------------------------------
 -- Signals
@@ -70,7 +71,7 @@
 ---@class OpenNvim.Handler
 ---@field key  string                                  Unique completion key, e.g. "chrome"
 ---@field desc string                                  Human-readable one-line description
----@field run  fun(ctx: OpenNvim.Context): boolean     Returns true when dispatch succeeded
+---@field run  fun(ctx: OpenNvim.Context): boolean|nil Returns true when dispatch succeeded, nil while the user is asked
 
 -- ---------------------------------------------------------------------------
 -- Viewer
