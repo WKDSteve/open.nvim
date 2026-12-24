@@ -83,4 +83,18 @@ return function(H)
     H.eq(started, literal, "terminal: and only once")
     vim.cmd("close")
   end)
+
+  -- scope `git` ---------------------------------------------------------------
+  with_folders(function(literal, other)
+    vim.fn.mkdir(literal .. "/.git", "p")
+    vim.fn.mkdir(literal .. "/sub", "p")
+    vim.fn.mkdir(other .. "/.git", "p")
+    -- not nvim_set_current_dir: that resolves the name itself
+    vim.uv.chdir(literal .. "/sub")
+    H.eq(
+      context.resolve("git", "terminal", {}).path,
+      literal,
+      "git: the repository of the current directory"
+    )
+  end)
 end
