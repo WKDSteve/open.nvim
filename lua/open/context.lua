@@ -81,6 +81,19 @@ local function looks_like_url(text)
     or lower:match("^www%.") ~= nil
 end
 
+---`url` up to the first `)` it did not open itself.
+---@internal
+---@param url string
+---@return string
+local function up_to_foreign_paren(url)
+  local depth = 0
+  for at, paren in url:gmatch("()([()])") do
+    depth = depth + (paren == "(" and 1 or -1)
+    if depth < 0 then return url:sub(1, at - 1) end
+  end
+  return url
+end
+
 ---The URL a word wraps in quotes, brackets, a markdown link or `href="…"`, without the punctuation around it. nil for
 ---any other word, also one that merely contains a URL.
 ---@internal
@@ -98,10 +111,13 @@ local function wrapped_url(word)
 
   -- a `'` ends the URL only when one opened it: `/wiki/O'Brien`
   url = url:match(prefix:sub(-1) == "'" and "^[^%s\"'<>`]+" or '^[^%s"<>`]+') or ""
+  url = up_to_foreign_paren(url)
   local opener = { [")"] = "(", ["]"] = "[", ["}"] = "{" }
   while true do
     local last = url:sub(-1)
-    local drop = last:match("^[%.,;:!%?*'_]$") ~= nil
+    local drop = last:match("^[%.,;:!%?'%(]$") ~= nil
+      -- `_` and `*` may end a URL (a video id); emphasis around it opened with the same mark
+      or ((last == "_" or last == "*") and prefix:find(last, 1, true) ~= nil)
     local open = opener[last]
     if open then
       local _, opened = url:gsub("%" .. open, "")

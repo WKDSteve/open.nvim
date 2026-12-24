@@ -60,17 +60,16 @@ end
 ---@param s string
 ---@return string
 local function strip_trailing_punct(s)
-  while true do
-    local last = s:sub(-1)
-    local drop = last:match("^[%.,;:%]%}>!%?'*]$") ~= nil
-    if last == ")" then
-      local _, opened = s:gsub("%(", "")
-      local _, closed = s:gsub("%)", "")
-      drop = closed > opened
+  -- a `)` the URL did not open ends it: `(https://a),(https://b)`
+  local depth = 0
+  for at, paren in s:gmatch("()([()])") do
+    depth = depth + (paren == "(" and 1 or -1)
+    if depth < 0 then
+      s = s:sub(1, at - 1)
+      break
     end
-    if not drop then return s end
-    s = s:sub(1, -2)
   end
+  return (s:gsub("[%.,;:%(%]%}>!%?'*]+$", ""))
 end
 
 --- Does `target` name something openable in a browser?
@@ -238,6 +237,8 @@ function M.from_line(line, lnum, opts)
             lnum = lnum,
             col = s - 1,
           }
+          -- the next link may start inside what the pattern ran on to
+          e = s + #url - 1
           covered[#covered + 1] = { s, e }
         end
       end

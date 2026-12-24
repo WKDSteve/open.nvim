@@ -21,6 +21,11 @@ return function(H)
     ["(https://en.wikipedia.org/wiki/Foo_(bar))"] = "https://en.wikipedia.org/wiki/Foo_(bar)",
     ["https://example.com/a."] = "https://example.com/a",
     ["(www.example.com)"] = "www.example.com",
+    -- `_` and `*` are part of a URL unless the same mark opened it
+    ["https://youtu.be/abc_"] = "https://youtu.be/abc_",
+    ["(https://youtu.be/abc_)"] = "https://youtu.be/abc_",
+    ["_https://example.com/a_"] = "https://example.com/a",
+    ["(https://a.example),(https://b.example)"] = "https://a.example",
   }) do
     local text, is_url = text_for(cword)
     H.eq(text, url, cword)
