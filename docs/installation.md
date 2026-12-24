@@ -20,7 +20,7 @@ Optional, each degrading to nothing when absent:
 | --- | --- |
 | `wslview` | Hands URLs to the Windows browser intact from inside WSL |
 | [images.nvim](https://github.com/WKDSteve/images.nvim) | An inline image viewer instead of the system one |
-| telescope.nvim | An opt-in picker source for the link viewer |
+| telescope.nvim | An opt-in picker that lists the registered handlers (`open.integrations.telescope`) |
 | [ui.nvim](https://github.com/WKDSteve/ui.nvim) | Backs the handler-choice picker (`opts.picker.enabled = true`) and the `open.integrations.menu` context-menu entries |
 
 `wslview` is declared in [install.json](install.json) and read by lib.nvim's
