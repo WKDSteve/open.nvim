@@ -38,6 +38,15 @@ function M.missing_path(ctx)
   return path
 end
 
+---The message for a `file:` link the system opener would run instead of showing, or that names another computer. The
+---link is only text in a buffer. nil for everything else.
+---@param text string
+---@return string|nil
+function M.refused_link(text)
+  local why = require("lib.nvim.fs.open.is_program").link(text)
+  return why and ("not opened, the link " .. why .. ": " .. text) or nil
+end
+
 -- ---------------------------------------------------------------------------
 -- Process spawning
 -- ---------------------------------------------------------------------------

@@ -11,6 +11,10 @@ extension/scheme-based dispatch, so a PDF opens in your PDF viewer and a
 translation) lives in `lib.nvim.cross.open_default`, shared rather than
 duplicated in this plugin.
 
+A `file:` link in the text of a buffer that names a program, or a file on another
+computer, is reported and not opened (`lib.nvim.fs.open.is_program`). The
+`browser` and `image` handlers do the same.
+
 - **Module:** `open/handlers/default.lua`
 - **Usercmds:** `:Open default`
 
