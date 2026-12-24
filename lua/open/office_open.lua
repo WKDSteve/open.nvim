@@ -85,6 +85,8 @@ end
 ---@internal
 ---@param args table  autocmd callback args (`{ buf, file, match, ... }`)
 local function on_read(args)
+  -- `fugitive://…/report.docx`, `zipfile://…`: the buffer belongs to the plugin that reads it, and there is no file
+  if args.file:match("^%a[%w+.-]+://") then return end
   local path = vim.fn.fnamemodify(args.file, ":p")
   -- `:edit new.docx`: BufReadCmd fires for a file that is not there too. It stays a new buffer, as without the
   -- redirect (on Windows the opener would show the Documents folder and the buffer would be gone).
