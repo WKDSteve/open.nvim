@@ -20,7 +20,7 @@ would run is asked about first by these handlers: the question shows the full pa
 and starts on "No". A file you name yourself (`path=…`, `%`) or one from a tree is
 opened without a question.
 
-- **Module:** `open/handlers/default.lua`, `open/ask_program.lua`
+- **Module:** `open/handlers/default.lua`, `lib.nvim.fs.open.ask_program`
 - **Usercmds:** `:Open default`
 
 ## Office document auto-redirect
