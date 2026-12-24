@@ -52,8 +52,7 @@ more. How to use the commands is in [commands.md](commands.md).
 | --- | --- | --- |
 | **WSL** | Windows Subsystem for Linux, detected as its own platform; where needed, paths are converted to Windows paths. | [HANDLERS.md](FEATURES/HANDLERS.md) |
 | **wslview** | Optional tool that hands URLs from WSL to the Windows browser intact. | [installation.md](installation.md#requirements) |
-| **`xdg-open`** | The Linux "open with the default application" command; it is not used to reveal a file. | [HANDLERS.md](FEATURES/HANDLERS.md#file-manager-reveal) |
-| **lib.nvim** | Shared base of the plugins of this family; required, the commands are built on it. | [lib.nvim](https://github.com/WKDSteve/lib.nvim) |
-| **ui.nvim** | Optional; chooser windows and context-menu entries. | [ui.nvim](https://github.com/WKDSteve/ui.nvim) |
+| **lib.nvim** | Shared base of the plugins of this family: command layer, notifications, file writes, progress. | [lib.nvim](https://github.com/WKDSteve/lib.nvim) |
+| **ui.nvim** | Confirm, select and input floats (`ui.kit`) used for every question. | [ui.nvim](https://github.com/WKDSteve/ui.nvim) |
 | **images.nvim** | Optional; `:Open image` draws the image in the terminal, without it the system viewer opens. | [images.nvim](https://github.com/WKDSteve/images.nvim) |
-| **testing.nvim** | Test runner of this family; runs the specs. | [testing.nvim](https://github.com/WKDSteve/testing.nvim) |
+| **testing.nvim** | Test runner of this family; runs the specs headless. | [testing.nvim](https://github.com/WKDSteve/testing.nvim) |
