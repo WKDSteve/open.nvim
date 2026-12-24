@@ -357,6 +357,8 @@ browser ~
   Non-URL text is treated as a Google search query, except the name of a file
   that is not on disk (`%` in an unsaved buffer): that is a warning.
   Local file paths are wrapped in a `file://` scheme.
+  A `file://` link to a program (`.exe`, `.bat`, `.lnk`, `.js`, …) is reported
+  and not opened: the system would run it.
   Windows and the WSL fallback: `rundll32 url.dll,FileProtocolHandler <url>`.
 
 chrome | chromium | firefox | edge | brave | opera | safari ~
