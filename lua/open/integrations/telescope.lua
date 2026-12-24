@@ -73,7 +73,10 @@ function M.picker(opts)
         }),
         attach_mappings = function(prompt_bufnr)
           actions.select_default:replace(function()
-            local entry = action_state.get_selected_entry()
+            -- The picker's own selection, nil until its list is there: get_selected_entry() is one global for all
+            -- pickers and still names the entry of the last one until then.
+            local picker = action_state.get_current_picker(prompt_bufnr)
+            local entry = picker and picker:get_selection()
             actions.close(prompt_bufnr)
             if not entry then return end
 
