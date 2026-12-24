@@ -53,6 +53,16 @@ return function(H)
     return false
   end
 
+  -- telescope.nvim is optional: one line, information when missing.
+  do
+    local rec = report()
+    ok(
+      said(rec, "ok", "telescope.nvim found") or said(rec, "info", "telescope.nvim not installed"),
+      "check: telescope.nvim has its line"
+    )
+    ok(not said(rec, "warn", "telescope"), "check: and it is never a warning")
+  end
+
   -- The baseline run, composer present (the real lib.nvim sibling checkout
   -- this suite runs against) -- completes cleanly and opens its sections.
   do

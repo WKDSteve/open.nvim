@@ -226,6 +226,12 @@ local function check_soft_dependencies()
       found = "the open_in_browser action can be registered (open.integrations.urlview)",
       missing = "open.integrations.urlview is unavailable",
     },
+    {
+      name = "telescope.nvim",
+      mod = "telescope",
+      found = "open.integrations.telescope can list the handlers in a Telescope picker",
+      missing = "open.integrations.telescope is unavailable",
+    },
   }
   for _, dep in ipairs(deps) do
     if pcall(require, dep.mod) then
