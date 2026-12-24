@@ -19,6 +19,7 @@ M.programs = {
   "xdg-open",
   "open",
   "explorer.exe",
+  "rundll32",
   "rundll32.exe",
   "notepad.exe",
   "cmd.exe",
