@@ -72,4 +72,27 @@ function H.write(path, content)
   f:close()
 end
 
+--- Run `fn(seen)` with the ways to start a program replaced: `jobstart` and `vim.system` only record the argv.
+---@param fn fun(seen: string[][])
+function H.no_launch(fn)
+  local jobstart, system = vim.fn.jobstart, vim.system
+  local seen = {}
+  vim.fn.jobstart = function(argv)
+    seen[#seen + 1] = argv
+    return 1
+  end
+  vim.system = function(argv)
+    seen[#seen + 1] = argv
+    local result = { code = 0, signal = 0, stdout = "", stderr = "" }
+    return {
+      wait = function()
+        return result
+      end,
+    }
+  end
+  local ok, err = pcall(fn, seen)
+  vim.fn.jobstart, vim.system = jobstart, system
+  if not ok then error(err, 0) end
+end
+
 return H

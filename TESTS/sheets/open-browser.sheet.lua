@@ -1,4 +1,4 @@
--- The browser key on an https link hands the URL to the system default browser: `explorer.exe <url>` on Windows,
+-- The browser key on an https link hands the URL to the system default browser: `rundll32.exe url.dll,FileProtocolHandler <url>` on Windows,
 -- `open <url>` on macOS, `xdg-open <url>` on Linux, spawned detached through lib.nvim's `run_detached`. The openers
 -- are recording stand-ins (TESTS/sheets/fixtures/openers.lua): the sheet proves which program got which URL.
 return {
@@ -8,14 +8,14 @@ return {
   title = "open.nvim: <leader>ob on an https link starts the default browser with that URL",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
-  -- the starters this sheet can reach: Windows, macOS and Linux open through explorer / open / xdg-open; WSL
-  -- (safety net, fixtures/openers.lua) through wslview, explorer.exe or cmd.exe
+  -- the starters this sheet can reach: Windows, macOS and Linux open through rundll32 / open / xdg-open; WSL
+  -- (safety net, fixtures/openers.lua) through wslview, rundll32.exe or cmd.exe
   fakes = {
-    "explorer",
+    "rundll32",
     "open",
     "xdg-open",
     "wslview",
-    "explorer.exe",
+    "rundll32.exe",
     "cmd.exe",
   },
   steps = {

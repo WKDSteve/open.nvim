@@ -41,8 +41,9 @@ named handlers (`chrome`, `chromium`, `firefox`, `edge`, `brave`, `opera`)
 target a specific browser instead of whatever's set as default, and
 `safari` is registered but refuses to run outside macOS. A local file path
 is opened with the `file://` scheme. Platform dispatch differs by target:
-Windows routes the system default straight through `explorer.exe`
-(registered protocol handler, no `cmd.exe` re-tokenizing), while a *named*
+Windows hands the system default to the registered protocol handler
+(`rundll32 url.dll,FileProtocolHandler`, no `cmd.exe` re-tokenizing;
+`explorer.exe` would open a folder for a URL with a query), while a *named*
 browser is resolved to its executable (PATH, then the default install
 directories) and started with the URL as a plain argument, so `&` and `%VAR%`
 stay untouched. Only when the executable cannot be found does it fall back to

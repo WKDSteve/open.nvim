@@ -41,14 +41,14 @@ end
 ---@param plat OpenNvim.Platform
 ---@return string[]
 local function default_browser_cmd(url, plat)
+  -- The protocol handler, as lib.nvim's open_default does: no cmd.exe re-tokenizing in between, and not
+  -- explorer.exe, which takes a URL with `?`, `&` or `%xx` for a folder and opens Documents instead.
+  local handler = { "rundll32.exe", "url.dll,FileProtocolHandler", url }
   if plat.is_win then
-    -- explorer.exe hands the URL straight to the registered protocol handler,
-    -- with no cmd.exe re-tokenizing in between — see util.cmd_escape_unquoted
-    -- for why `cmd.exe /C start` silently truncates URLs containing `&`.
-    return { "explorer.exe", url }
+    return handler
   elseif plat.is_wsl then
     if vim.fn.executable("wslview") == 1 then return { "wslview", url } end
-    if vim.fn.executable("explorer.exe") == 1 then return { "explorer.exe", url } end
+    if vim.fn.executable("rundll32.exe") == 1 then return handler end
     return { "cmd.exe", "/C", "start", '""', util.cmd_escape_unquoted(url) }
   elseif plat.is_mac then
     return { "open", url }

@@ -182,7 +182,11 @@ return function(H)
       return { is_win = true, is_wsl = false, is_mac = false, is_linux = false }
     end
     handlers.browser.run({ text = "https://x.dev", is_url = true, is_path = false })
-    H.eq(seen_cmd[1], "explorer.exe", "Windows dispatches the default browser via explorer.exe")
+    H.eq(
+      seen_cmd[1],
+      "rundll32.exe",
+      "Windows dispatches the default browser via the protocol handler"
+    )
 
     platform.get = function()
       return { is_win = false, is_wsl = false, is_mac = true, is_linux = false }
