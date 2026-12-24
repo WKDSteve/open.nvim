@@ -31,8 +31,8 @@ local M = {}
 -- Conservative bare-URL run. Trailing sentence punctuation is stripped
 -- afterwards rather than excluded here, so "see https://x.dev." still yields
 -- the full host while dropping the period.
-local URL_PATTERN = "%a[%w+.-]*://[%w%-%_%.%/%?%%=&~#@:+,;!$'*]+"
-local WWW_PATTERN = "www%.[%w%-%_%.%/%?%%=&~#@:+,;!$'*]+"
+local URL_PATTERN = "%a[%w+.-]*://[%w%-%_%.%/%?%%=&~#@:+,;!$'*()]+"
+local WWW_PATTERN = "www%.[%w%-%_%.%/%?%%=&~#@:+,;!$'*()]+"
 
 local FENCE = "^%s*[`~][`~][`~]"
 
@@ -54,13 +54,23 @@ local function strip_angle_brackets(s)
 end
 
 --- Drop trailing punctuation that is almost certainly prose, not part of the
---- URL. Closing brackets are included because a URL inside `(see https://x)`
---- is far more common than one genuinely ending in `)`.
+--- URL. A closing `)` stays when
+--- the URL opened it (`…/Foo_(bar)`), else it belongs to `(see https://x)`.
 ---@internal
 ---@param s string
 ---@return string
 local function strip_trailing_punct(s)
-  return (s:gsub("[%.,;:%)%]%}>!%?]+$", ""))
+  while true do
+    local last = s:sub(-1)
+    local drop = last:match("^[%.,;:%]%}>!%?]$") ~= nil
+    if last == ")" then
+      local _, opened = s:gsub("%(", "")
+      local _, closed = s:gsub("%)", "")
+      drop = closed > opened
+    end
+    if not drop then return s end
+    s = s:sub(1, -2)
+  end
 end
 
 --- Does `target` name something openable in a browser?
@@ -159,8 +169,10 @@ function M.from_line(line, lnum, opts)
   local covered = {}
   local from = 1
   while true do
-    local s, e, text, target = line:find("%[(.-)%]%((.-)%)", from)
+    -- `%b()`: the parentheses of `…/Foo_(bar)` belong to the target
+    local s, e, text, target = line:find("%[(.-)%](%b())", from)
     if not s then break end
+    target = target:sub(2, -2)
     if target and target ~= "" then
       local raw = strip_angle_brackets(trim(target))
       out[#out + 1] = {
