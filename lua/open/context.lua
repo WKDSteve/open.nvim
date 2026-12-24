@@ -78,6 +78,39 @@ local function looks_like_url(text)
     or text:match("^www%.") ~= nil
 end
 
+---The URL a word wraps in quotes, brackets, a markdown link or `href="…"`, without the punctuation around it. nil for
+---any other word, also one that merely contains a URL.
+---@internal
+---@param word string
+---@return string|nil
+local function wrapped_url(word)
+  local start = word:find("%a[%w+.-]*://") or word:find("www%.")
+  if not start then return nil end
+  local prefix, url = word:sub(1, start - 1), word:sub(start)
+  if
+    not (prefix:match("^[%(%[{<\"'`*_]*$") or prefix:match("%]%(<?$") or prefix:match("=[\"']$"))
+  then
+    return nil
+  end
+
+  -- a `'` ends the URL only when one opened it: `/wiki/O'Brien`
+  url = url:match(prefix:sub(-1) == "'" and "^[^%s\"'<>`]+" or '^[^%s"<>`]+') or ""
+  local opener = { [")"] = "(", ["]"] = "[", ["}"] = "{" }
+  while true do
+    local last = url:sub(-1)
+    local drop = last:match("^[%.,;:!%?*'_]$") ~= nil
+    local open = opener[last]
+    if open then
+      local _, opened = url:gsub("%" .. open, "")
+      local _, closed = url:gsub("%" .. last, "")
+      drop = closed > opened
+    end
+    if not drop then break end
+    url = url:sub(1, -2)
+  end
+  return looks_like_url(url) and url or nil
+end
+
 -- ---------------------------------------------------------------------------
 -- Existing-path check
 -- ---------------------------------------------------------------------------
@@ -417,6 +450,15 @@ function M.resolve(arg, target, signals)
   else
     text = signals.visual or signals.cword or signals.buffer_path
     names_file = not signals.visual and not signals.cword
+    -- the text editor gets the text as it stands
+    if target ~= "notepad" and target ~= "editor" then
+      if signals.visual then
+        local trimmed = vim.trim(signals.visual)
+        if looks_like_url(trimmed) then text = trimmed end
+      elseif signals.cword then
+        text = wrapped_url(signals.cword) or text
+      end
+    end
   end
 
   if not text or text == "" then
