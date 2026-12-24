@@ -53,6 +53,11 @@ return {
     { wait = [[started()[5] == "brave-browser " .. url]] },
     { input = ":Open opera<CR>" },
     { wait = [[started()[6] == "opera " .. url]] },
+    { input = ":Open browser<CR>" },
+    {
+      wait = [[started()[7] == "xdg-open " .. url]],
+      note = "and the default browser: the & arrives",
+    },
 
     {
       lua = [[vim.env.PATH = vim.fn.tempname()
@@ -66,7 +71,7 @@ return {
     },
     { input = ":Open safari<CR>" },
     { wait = [[on_screen("Safari is only available on macOS")]] },
-    { expect = [[eq(#started(), 6)]], note = "nothing else was started" },
+    { expect = [[eq(#started(), 7)]], note = "nothing else was started" },
   },
   judge = {},
   manual = {
