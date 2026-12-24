@@ -867,10 +867,10 @@ return function(H)
         H.ok(vim.api.nvim_buf_is_valid(buf), "the text ." .. ext .. " buffer is not wiped")
       end
 
-      -- A .msg that does not exist keeps today's behaviour: it is redirected.
+      -- A .msg that does not exist is a new buffer: there is nothing to hand to the system app.
       seen_targets = {}
       vim.cmd("edit " .. vim.fn.fnameescape(dir .. "/missing.msg"))
-      H.eq(#seen_targets, 1, "a missing .msg is still handed to the system app")
+      H.eq(#seen_targets, 0, "a missing .msg is not handed to the system app")
 
       package.loaded[mod_name] = orig_open_default
 
