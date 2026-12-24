@@ -21,7 +21,7 @@ local M = {}
 ---Shared run() body for the "image" handler key.
 ---@internal
 ---@param ctx OpenNvim.Context
----@return boolean
+---@return boolean|nil
 local function run(ctx)
   local ok, images = pcall(require, "images")
   if ok and type(images.show) == "function" then
@@ -47,9 +47,11 @@ local function run(ctx)
     return false
   end
 
-  local opened, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
-  if not opened then notify.error(err or ("Cannot determine how to open: " .. ctx.text)) end
-  return opened
+  return require("open.util").ask_program(ctx, function()
+    local opened, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
+    if not opened then notify.error(err or ("Cannot determine how to open: " .. ctx.text)) end
+    return opened
+  end)
 end
 
 ---@param register_fn fun(h: OpenNvim.Handler): boolean
