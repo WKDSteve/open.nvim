@@ -15,6 +15,9 @@ return {
   -- "none" = all specs in one nvim, "file" = one nvim per spec file
   -- (nothing leaks from one file into the next).
   isolated = "file",
+  -- TESTS/sheets_spec.lua starts an editor of its own for each of 17 sheets: about 50 s together on a busy Windows
+  -- machine, near the default limit of 60 s per file, and 8 s for the longest, near the 10 s per case.
+  timeouts = { case_ms = 60000, file_ms = 180000 },
   -- Guards (docs/GUARDS.md of testing.nvim): every one passes cleanly on this suite, so all run as errors.
   -- The state guard is clean because every spec file runs in its own editor (isolated = "file"); in a
   -- shared editor the specs leave buffers, autocmds and user commands behind.

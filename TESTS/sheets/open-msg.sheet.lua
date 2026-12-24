@@ -8,6 +8,7 @@ return {
   title = "open.nvim: :edit on an Outlook .msg opens it outside, a .msg with text is a normal buffer",
   engine = "rpc",
   sizes = { { rows = 16, cols = 160 } },
+  limits = { wait = 10000, settle = 2000 }, -- a busy machine answers slowly
   fakes = {
     "rundll32",
     "explorer",

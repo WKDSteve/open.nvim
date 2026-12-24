@@ -9,6 +9,7 @@ return {
   title = "open.nvim: <leader>of on a folder name starts the system file manager on that folder",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
+  limits = { wait = 10000 }, -- a busy machine answers slowly
   -- the starters this sheet can reach: Windows powershell (the raise script, explorer as its fallback), macOS
   -- open, Linux xdg-open; WSL (safety net, fixtures/openers.lua) powershell.exe, pwsh.exe or explorer.exe
   fakes = {

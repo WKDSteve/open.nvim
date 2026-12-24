@@ -8,6 +8,7 @@ return {
   title = "open.nvim: :edit report.docx hands the document to the system application and leaves no buffer behind",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
+  limits = { wait = 10000 }, -- a busy machine answers slowly
   -- the starters this sheet can reach: Windows, macOS and Linux open through explorer / open / xdg-open; WSL
   -- (safety net, fixtures/openers.lua) through explorer.exe or rundll32.exe
   fakes = {

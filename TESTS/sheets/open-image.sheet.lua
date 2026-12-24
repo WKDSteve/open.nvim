@@ -8,6 +8,7 @@ return {
   title = "open.nvim: <leader>oi on an image name without images.nvim hands the image to the system application",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
+  limits = { wait = 10000 }, -- a busy machine answers slowly
   -- the starters this sheet can reach: Windows, macOS and Linux open through explorer / open / xdg-open; WSL
   -- (safety net, fixtures/openers.lua) through explorer.exe or rundll32.exe
   fakes = {

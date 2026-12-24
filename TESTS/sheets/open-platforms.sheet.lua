@@ -9,6 +9,8 @@ return {
   title = "open.nvim: on Windows, WSL, macOS and Linux a URL keeps its & and the file manager selects the file",
   engine = "rpc",
   sizes = { { rows = 20, cols = 200 } },
+  limits = { wait = 10000, settle = 2000 }, -- a busy machine answers slowly
+  fakes = { "rundll32" }, -- `prepare` wants stand-ins; nothing reaches this one, the starts are only recorded
   setup = { module = "testing.sheet.words" },
   steps = {
     {

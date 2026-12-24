@@ -10,6 +10,7 @@ return {
   title = "open.nvim: <CR> on an Outlook .msg in filetree.nvim opens it outside and leaves the windows alone",
   engine = "rpc",
   sizes = { { rows = 20, cols = 120 } },
+  limits = { wait = 10000, settle = 2000 }, -- a busy machine answers slowly
   requires = {
     {
       lua = [[(function()
@@ -77,10 +78,10 @@ return {
       expect = [[eq(vim.fs.basename(vim.fs.normalize(_G.O.last_arg(), { expand_env = false })), mail)]],
       note = "with the mail",
     },
-    {
-      lua = [[_G.filetree({}); _G.on(_G.mail)]],
-      note = "filetree.nvim leaves a .msg to the editor",
-    },
+    { lua = [[_G.filetree({})]], note = "filetree.nvim leaves a .msg to the editor" },
+    -- the new setup draws the tree again a moment later, with the cursor on its first line
+    { settle = 3000 },
+    { lua = [[_G.on(_G.mail)]] },
     { keys = "<CR>" },
     { wait = [[#_G.O.calls() == 2]], note = "one more, by open.nvim" },
     { expect = [[eq(_G.O.calls()[2], _G.O.calls()[1])]], note = "the same start" },

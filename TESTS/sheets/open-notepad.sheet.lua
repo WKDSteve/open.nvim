@@ -8,6 +8,7 @@ return {
   title = "open.nvim: :Open notepad on a word starts the GUI text editor on a temp file holding that word",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
+  limits = { wait = 10000 }, -- a busy machine answers slowly
   -- the starters this sheet can reach: Windows notepad, macOS open -e, Linux xdg-open; WSL (safety net,
   -- fixtures/openers.lua) notepad.exe
   fakes = {

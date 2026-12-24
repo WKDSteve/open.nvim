@@ -8,6 +8,7 @@ return {
   title = "open.nvim: <leader>ob on an https link starts the default browser with that URL",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
+  limits = { wait = 10000 }, -- a busy machine answers slowly
   -- the starters this sheet can reach: Windows, macOS and Linux open through rundll32 / open / xdg-open; WSL
   -- (safety net, fixtures/openers.lua) through wslview, rundll32.exe or cmd.exe
   fakes = {

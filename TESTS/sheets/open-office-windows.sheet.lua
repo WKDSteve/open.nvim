@@ -10,6 +10,7 @@ return {
   title = "open.nvim: after :edit, gf and :split on Office documents the editor has its buffers, changes and windows",
   engine = "rpc",
   sizes = { { rows = 16, cols = 160 } },
+  limits = { wait = 10000, settle = 2000 }, -- a busy machine answers slowly
   fakes = {
     "rundll32",
     "explorer",

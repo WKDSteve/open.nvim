@@ -10,6 +10,7 @@ return {
   title = "open.nvim: odd file names reach the programs whole, a file that is not saved and Esc start nothing",
   engine = "rpc",
   sizes = { { rows = 20, cols = 160 } },
+  limits = { wait = 10000, settle = 2000 }, -- a busy machine answers slowly
   fakes = {
     "explorer",
     "notepad",
@@ -68,13 +69,13 @@ return {
     { input = ":edit! new\\ page.html<CR>:messages clear<CR>" },
     { input = ":Open default %<CR>" },
     {
-      wait = [[on_screen("Path does not exist: ")]],
-      note = "a page that was never saved: the screen says why",
+      wait = [[O.said("Path does not exist: ")]],
+      note = "a page that was never saved: the message says why (longer than the screen in a deep temp folder)",
     },
     { input = ":messages clear<CR>:Open browser %<CR>" },
-    { wait = [[on_screen("file is not saved: ")]] },
+    { wait = [[O.said("file is not saved: ")]] },
     { input = ":messages clear<CR>:Open filemanager %<CR>" },
-    { wait = [[on_screen("Path does not exist: ")]] },
+    { wait = [[O.said("Path does not exist: ")]] },
     { expect = [[eq(#given(), 5)]], note = "and none of them started a program" },
     { input = "ihello<Esc>:write<CR>:Open default %<CR>" },
     { wait = [[given()[6] == "new page.html"]], note = "the control: written, it opens" },

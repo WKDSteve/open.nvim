@@ -1,6 +1,7 @@
 -- `:Open default` on a file name hands the file to the system default application through
--- `lib.nvim.cross.open_default`: `explorer.exe <absolute path>` on Windows, `open <path>` on macOS, `xdg-open <path>` on
--- Linux. The openers are recording stand-ins (TESTS/sheets/fixtures/openers.lua).
+-- `lib.nvim.cross.open_default`: `rundll32.exe url.dll,FileProtocolHandler <absolute path>` on Windows (`explorer.exe`
+-- with an older lib.nvim), `open <path>` on macOS, `xdg-open <path>` on Linux. The openers are recording stand-ins
+-- (TESTS/sheets/fixtures/openers.lua).
 return {
   id = "open.default",
   feature = "open.default",
@@ -8,9 +9,11 @@ return {
   title = "open.nvim: :Open default on a file name starts the system default application with that file",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
-  -- the starters this sheet can reach: Windows, macOS and Linux open through explorer / open / xdg-open; WSL
-  -- (safety net, fixtures/openers.lua) through explorer.exe or rundll32.exe
+  limits = { wait = 10000 }, -- a busy machine answers slowly
+  -- the starters this sheet can reach: Windows opens through rundll32 or explorer, macOS and Linux through open /
+  -- xdg-open; WSL (safety net, fixtures/openers.lua) through explorer.exe or rundll32.exe
   fakes = {
+    "rundll32",
     "explorer",
     "open",
     "xdg-open",
