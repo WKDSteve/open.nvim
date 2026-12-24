@@ -29,6 +29,7 @@ is the short version of all of it.
 | --- | --- |
 | [FEATURES/](FEATURES/README.md) | One page per area — the core, the handlers, and the viewer — each about the decision rather than the feature list |
 | [integrations.md](integrations.md) | Which other plugins this reaches, which it supersedes, and what changes when one is absent |
+| [GLOSSARY.md](GLOSSARY.md) | What the terms used here mean, with references |
 
 ## Working on it
 
