@@ -46,7 +46,8 @@ Linux, macOS, native Windows and WSL — most of the bugs live exactly there.
   handler as a resolved value. A handler never re-reads the cursor.
 - **The office redirect stays a `BufReadCmd`.** It has to fire on any read of a
   matching path — `:e`, `gf`, a picker, a tree plugin's `<CR>` — not only on
-  `:Open default`.
+  `:Open default`. The exception is a read without a window (`:vimgrep`,
+  `bufload()`): a search through a folder must not open its documents.
 - Commands are registered through `lib.nvim.bindings.usercmd.composer`, with
   completion over both arguments.
 - Descriptive commit messages.

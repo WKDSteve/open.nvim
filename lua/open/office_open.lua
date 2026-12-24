@@ -100,7 +100,9 @@ local function on_read(args)
     vim.api.nvim_exec_autocmds("BufNewFile", { buffer = args.buf, modeline = false })
     return
   end
-  if not should_redirect(path) then
+  -- `:vimgrep /x/ **` and bufload() read a file without a window of its own: nobody asked to see it, and a search
+  -- through a folder must not start a program for each document in it.
+  if vim.fn.win_gettype() == "autocmd" or not should_redirect(path) then
     read_as_text(args.buf, path)
     return
   end
