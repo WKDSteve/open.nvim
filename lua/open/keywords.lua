@@ -25,6 +25,17 @@ local function expand(p)
   return require("lib.nvim.cross.fs.expand_path")(p)
 end
 
+---Path below the user's config directory: `$XDG_CONFIG_HOME` when it is set (absolute, as its spec asks), else
+---`~/.config`.
+---@internal
+---@param rel string
+---@return string
+local function config_path(rel)
+  local base = vim.env.XDG_CONFIG_HOME
+  if not base or not base:match("^/") then base = expand("~/.config") end
+  return base .. "/" .. rel
+end
+
 ---@internal
 ---Memo cache for `capture`, keyed by the joined argv.
 ---@type table<string, string|false>
@@ -51,7 +62,8 @@ local function capture(argv)
   if hit ~= nil then return hit or nil end
 
   local res = vim.system(argv, { text = true }):wait()
-  if res.code ~= 0 then
+  -- a killed process reports code 0 and a signal
+  if res.code ~= 0 or (res.signal or 0) ~= 0 then
     capture_cache[key] = false
     return nil
   end
@@ -91,8 +103,8 @@ end
 ---@internal
 ---@return string|nil
 local function resolve_nvim_init()
-  local platform = require("open.platform").get()
-  local base = platform.is_win and expand("~/AppData/Local/nvim") or expand("~/.config/nvim")
+  -- stdpath: honours $XDG_CONFIG_HOME and $NVIM_APPNAME
+  local base = vim.fn.stdpath("config")
   return first_existing({ base .. "/init.lua", base .. "/init.vim" })
 end
 
@@ -101,7 +113,7 @@ end
 ---@return string|nil
 local function resolve_tmux_conf()
   return first_existing({
-    expand("~/.config/tmux/tmux.conf"),
+    config_path("tmux/tmux.conf"),
     expand("~/.tmux.conf"),
   })
 end
@@ -111,7 +123,7 @@ end
 ---@return string|nil
 local function resolve_wezterm_conf()
   return first_existing({
-    expand("~/.config/wezterm/wezterm.lua"),
+    config_path("wezterm/wezterm.lua"),
     expand("~/.wezterm.lua"),
   })
 end
@@ -121,8 +133,8 @@ end
 ---@return string|nil
 local function resolve_alacritty_conf()
   return first_existing({
-    expand("~/.config/alacritty/alacritty.toml"),
-    expand("~/.config/alacritty/alacritty.yml"),
+    config_path("alacritty/alacritty.toml"),
+    config_path("alacritty/alacritty.yml"),
     expand("~/.alacritty.toml"),
     expand("~/.alacritty.yml"),
   })
@@ -135,7 +147,7 @@ local function resolve_gitignore_global()
   local from_cfg = capture({ "git", "config", "--global", "core.excludesFile" })
   return from_cfg
     or first_existing({
-      expand("~/.config/git/ignore"),
+      config_path("git/ignore"),
       expand("~/.gitignore_global"),
       expand("~/.gitignore"),
     })
@@ -161,7 +173,7 @@ local function resolve_pip_conf()
     local appdata = vim.env.APPDATA or ""
     return appdata .. "\\pip\\pip.ini"
   end
-  return expand("~/.config/pip/pip.conf")
+  return config_path("pip/pip.conf")
 end
 
 ---Resolve the hosts file path for the current platform.
@@ -199,8 +211,8 @@ function M.builtin()
   kw.bashrc = expand("~/.bashrc")
   kw.bash_profile = expand("~/.bash_profile")
   kw.profile = expand("~/.profile") -- POSIX sh / many Linux distros
-  kw.fish_config = expand("~/.config/fish/config.fish")
-  kw.nushell_config = expand("~/.config/nushell/config.nu")
+  kw.fish_config = config_path("fish/config.fish")
+  kw.nushell_config = config_path("nushell/config.nu")
 
   -- ── Editor / IDE ──────────────────────────────────────────────────────────
   kw.nvim_init = resolve_nvim_init -- init.lua or init.vim
@@ -209,7 +221,7 @@ function M.builtin()
   -- ── Terminal emulators & multiplexers ─────────────────────────────────────
   kw.tmux_conf = resolve_tmux_conf -- ~/.config/tmux/tmux.conf or ~/.tmux.conf
   kw.wezterm_conf = resolve_wezterm_conf -- ~/.config/wezterm/wezterm.lua or ~/.wezterm.lua
-  kw.kitty_conf = expand("~/.config/kitty/kitty.conf")
+  kw.kitty_conf = config_path("kitty/kitty.conf")
   kw.alacritty_conf = resolve_alacritty_conf -- .toml preferred, .yml fallback
   kw.starship_conf = expand("~/.config/starship.toml")
 

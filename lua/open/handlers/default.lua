@@ -19,7 +19,7 @@ local M = {}
 ---@param ctx OpenNvim.Context
 ---@return boolean
 local function run(ctx)
-  local ok, err = require("lib.nvim.cross.open_default")(ctx.text)
+  local ok, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
   if ok then
     notify.info(ctx.text)
   else

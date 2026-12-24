@@ -25,7 +25,7 @@ local M = {}
 local function run(ctx)
   local ok, images = pcall(require, "images")
   if ok and type(images.show) == "function" then
-    local called, shown = pcall(images.show, ctx.text)
+    local called, shown = pcall(images.show, ctx.path or ctx.text)
     if called and shown then return true end
     -- images.nvim reports its own reason (file missing, terminal incapable);
     -- a second message here would only duplicate it. A thrown error has not
@@ -35,7 +35,7 @@ local function run(ctx)
     notify.info("images.nvim not installed — opening in the system application")
   end
 
-  local opened, err = require("lib.nvim.cross.open_default")(ctx.text)
+  local opened, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
   if not opened then notify.error(err or ("Cannot determine how to open: " .. ctx.text)) end
   return opened
 end

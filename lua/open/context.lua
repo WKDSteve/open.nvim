@@ -82,8 +82,18 @@ end
 -- Existing-path check
 -- ---------------------------------------------------------------------------
 
----Try to resolve `candidate` to an existing path: verbatim first, then
----relative to the current buffer's directory.
+---`path` as an absolute path (against the current directory). Not `fnamemodify(":p")`, which reads a leading `~`
+---as a home directory.
+---@internal
+---@param path string
+---@return string
+local function absolute(path)
+  if path:match("^[/\\]") or path:match("^%a:[/\\]") then return path end
+  return vim.fn.getcwd() .. "/" .. path
+end
+
+---Try to resolve `candidate` to an existing path, absolute: the literal name first (a file may be called
+---`$HOME.md`), then with `~` and variables expanded, then relative to the current buffer's directory.
 ---@internal
 ---@param candidate string|nil
 ---@return string|nil
@@ -95,8 +105,9 @@ local function resolve_existing_path(candidate)
   -- vim.fn.expand() runs a backtick span through &shell as command
   -- substitution besides treating `%`/`#`/`<cfile>` as Vim specials
   -- (SEC-34). expand_path only expands `~` and environment variables.
+  if vim.uv.fs_stat(candidate) then return absolute(candidate) end
   local expanded = require("lib.nvim.cross.fs.expand_path")(candidate)
-  if expanded ~= "" and vim.uv.fs_stat(expanded) then return expanded end
+  if expanded ~= "" and vim.uv.fs_stat(expanded) then return absolute(expanded) end
 
   local bufdir = vim.fn.expand("%:p:h")
   if bufdir ~= "" then
@@ -390,10 +401,12 @@ function M.resolve(arg, target, signals)
     return nil
   end
 
+  local path = resolve_existing_path(text)
   local ctx = {
     text = text,
     is_url = looks_like_url(text),
-    is_path = resolve_existing_path(text) ~= nil,
+    is_path = path ~= nil,
+    path = path,
   }
 
   debug_log(

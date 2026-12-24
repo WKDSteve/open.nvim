@@ -242,7 +242,7 @@ packer: >lua
 OpenDocument's `.odt`/`.ods`/`.odp` are binary containers — there is nothing
 useful Neovim can show by reading one as text. A `BufReadCmd`
 autocmd (see |open-architecture|, `open/office_open.lua`) intercepts a read
-of any configured extension, hands the path to the same
+of any configured extension (`.docx` as well as `.DOCX`), hands the path to the same
 `lib.nvim.cross.open_default` dispatch the `default` handler uses (Word,
 Excel, PowerPoint, Outlook, or whatever the OS has registered), and wipes the empty
 placeholder buffer Neovim created for the read.
@@ -415,7 +415,8 @@ to `:Open` and appear in tab-completion.
 6.1 Built-in keywords                                  *open-keywords-builtin*
 
 Loaded automatically unless `builtin_keywords = false`.
-Dynamic keywords (marked ✦) are resolved at invocation time.
+Dynamic keywords (marked ✦) are resolved at invocation time. `~/.config`
+stands for `$XDG_CONFIG_HOME` when that is set (except for starship).
 
 Shell profiles ~
   pwsh_profile      PowerShell $PROFILE (✦ requires pwsh/powershell on PATH)

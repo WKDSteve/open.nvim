@@ -28,7 +28,11 @@ local AUGROUP = "OpenNvimOfficeOpen"
 local function build_pattern(extensions)
   local parts = {}
   for _, ext in ipairs(extensions) do
-    parts[#parts + 1] = "*." .. ext
+    -- autocommand patterns are case-sensitive on Linux, and `REPORT.DOCX` is the same format
+    parts[#parts + 1] = "*."
+      .. ext:gsub("%a", function(c)
+        return "[" .. c:lower() .. c:upper() .. "]"
+      end)
   end
   return table.concat(parts, ",")
 end

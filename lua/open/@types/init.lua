@@ -45,6 +45,7 @@
 ---@field text    string   The resolved text: path, URL, or plain text
 ---@field is_url  boolean  True when text looks like a URL (http/https/ftp/www)
 ---@field is_path boolean  True when text resolves to an existing filesystem path
+---@field path?   string   That path, absolute; `text` may be relative to the buffer's directory or hold `~` / `$VAR`
 
 -- ---------------------------------------------------------------------------
 -- Signals
