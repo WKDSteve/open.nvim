@@ -72,7 +72,13 @@ local function read_as_text(buf, path)
     -- The local value (-123456 = "use the global one") is put back as it was.
     local undolevels = get("undolevels", { scope = "local" })
     set("undolevels", -1, { scope = "local" })
-    vim.cmd("silent keepalt read ++edit " .. vim.fn.fnameescape(path))
+    -- The path as it is: neither `$NAME` nor a line break in it means anything here.
+    vim.api.nvim_cmd({
+      cmd = "read",
+      args = { "++edit " .. path },
+      magic = { file = false, bar = false },
+      mods = { silent = true, keepalt = true },
+    }, {})
     vim.cmd("silent 1delete _")
     set("undolevels", undolevels, { scope = "local" })
   end)

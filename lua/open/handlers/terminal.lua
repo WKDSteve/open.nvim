@@ -43,7 +43,7 @@ function M.register_all(register_fn)
 
       local ok, run_err = pcall(function()
         vim.cmd("botright split")
-        vim.cmd("lcd " .. vim.fn.fnameescape(dir))
+        vim.api.nvim_cmd({ cmd = "lcd", args = { dir }, magic = { file = false, bar = false } }, {})
         vim.cmd("terminal")
         vim.cmd("startinsert")
       end)
