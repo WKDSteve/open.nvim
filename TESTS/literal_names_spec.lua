@@ -1,0 +1,86 @@
+-- Test code: when something here comes back nil this file must crash and
+-- name it, not silently pass.
+---@diagnostic disable: need-check-nil, duplicate-set-field
+-- TESTS/literal_names_spec.lua — a folder that is really called `$NAME` while a variable of that name is set: the
+-- action hits that folder, not the one the value names. A path the user types still resolves `~` and `$VAR`, once.
+-- No terminal and no program is started: `:terminal` and the launcher are replaced.
+
+return function(H)
+  local VAR = "OPEN_NVIM_LITERAL"
+  require("open").setup({})
+  local context = require("open.context")
+  local registry = require("open.registry")
+
+  ---@param fn fun(literal: string, other: string)
+  local function with_folders(fn)
+    H.tmpdir(function(dir)
+      dir = vim.uv.fs_realpath(dir):gsub("\\", "/")
+      local literal, other = dir .. "/$" .. VAR, dir .. "/val"
+      vim.fn.mkdir(literal, "p")
+      vim.fn.mkdir(other, "p")
+      local cwd = vim.uv.cwd()
+      vim.env[VAR], vim.env[VAR .. "_BASE"] = "val", literal
+      local ok, err = pcall(fn, literal, other)
+      vim.env[VAR], vim.env[VAR .. "_BASE"] = nil, nil
+      vim.cmd("silent! %bwipeout!")
+      vim.uv.chdir(cwd)
+      if not ok then error(err, 0) end
+    end)
+  end
+
+  ---@return string
+  local function cwd_now()
+    return (vim.uv.cwd():gsub("\\", "/"))
+  end
+
+  ---Run `fn` with `:terminal` replaced.
+  ---@param fn fun()
+  ---@return string|nil started the directory the shell would have started in
+  local function without_terminal(fn)
+    local real, started = vim.cmd, nil
+    vim.cmd = setmetatable({}, {
+      __index = real,
+      __call = function(_, cmd)
+        if cmd == "terminal" then
+          started = cwd_now()
+        elseif cmd ~= "startinsert" then
+          real(cmd)
+        end
+      end,
+    })
+    local ok, err = pcall(fn)
+    vim.cmd = real
+    if not ok then error(err, 0) end
+    return started
+  end
+
+  -- terminal ------------------------------------------------------------------
+  with_folders(function(literal, other)
+    local before, windows = cwd_now(), #vim.api.nvim_list_wins()
+    local started = without_terminal(function()
+      H.ok(
+        registry.dispatch("terminal", context.resolve(nil, "terminal", { tree_path = literal })),
+        "the handler runs"
+      )
+    end)
+    H.eq(started, literal, "terminal: the shell starts in the folder called $NAME")
+    H.eq(#vim.api.nvim_list_wins(), windows + 1, "terminal: in a split of its own")
+    H.eq(vim.fn.haslocaldir(), 1, "terminal: the directory belongs to the window")
+    vim.cmd("wincmd p")
+    H.eq(cwd_now(), before, "terminal: the other windows keep their directory")
+    vim.cmd("wincmd p")
+    H.eq(cwd_now(), literal, "terminal: the window has it when it is entered again")
+    vim.cmd("close")
+
+    started = without_terminal(function()
+      registry.dispatch("terminal", context.resolve("path=" .. literal, "terminal", {}))
+    end)
+    H.eq(started, other, "terminal: $VAR in a typed path is resolved")
+    vim.cmd("close")
+    started = without_terminal(function()
+      registry.dispatch("terminal", context.resolve("path=$" .. VAR .. "_BASE", "terminal", {}))
+    end)
+    H.eq(started, literal, "terminal: and only once")
+    vim.cmd("close")
+  end)
+end
