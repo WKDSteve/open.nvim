@@ -41,7 +41,7 @@ local function window_dir(dir)
     vim.cmd("lcd .")
     return
   end
-  vim.cmd("lcd " .. vim.fn.fnameescape(dir))
+  vim.api.nvim_cmd({ cmd = "lcd", args = { dir }, magic = { file = false, bar = false } }, {})
 end
 
 ---@param register_fn fun(h: OpenNvim.Handler): boolean
