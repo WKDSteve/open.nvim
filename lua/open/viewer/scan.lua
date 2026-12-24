@@ -54,7 +54,7 @@ local function strip_angle_brackets(s)
 end
 
 --- Drop trailing punctuation that is almost certainly prose, not part of the
---- URL. A closing `)` stays when
+--- URL, the quote or emphasis mark around it included. A closing `)` stays when
 --- the URL opened it (`…/Foo_(bar)`), else it belongs to `(see https://x)`.
 ---@internal
 ---@param s string
@@ -62,7 +62,7 @@ end
 local function strip_trailing_punct(s)
   while true do
     local last = s:sub(-1)
-    local drop = last:match("^[%.,;:%]%}>!%?]$") ~= nil
+    local drop = last:match("^[%.,;:%]%}>!%?'*]$") ~= nil
     if last == ")" then
       local _, opened = s:gsub("%(", "")
       local _, closed = s:gsub("%)", "")
