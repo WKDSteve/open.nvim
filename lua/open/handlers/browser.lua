@@ -24,8 +24,8 @@ local function to_url(ctx)
 
   if ctx.is_url then return text:lower():match("^www%.") and ("https://" .. text) or text end
 
-  -- uri_from_fname: `#`, `?` and `%41` in a file name are not URL syntax
-  if ctx.is_path then return vim.uri_from_fname(util.target_path(ctx)) end
+  -- from_fname: `#`, `?` and `%41` in a file name are not URL syntax
+  if ctx.is_path then return require("lib.nvim.uri").from_fname(util.target_path(ctx)) end
 
   if ctx.names_file then
     notify.warn((ctx.is_buffer and "file is not saved: " or "no such file: ") .. text)

@@ -29,9 +29,19 @@ return function(H)
       seen[#seen + 1] = target
       return true
     end
+    -- Neovim 0.13 has `vim.uri` and reports a call of `vim.uri_from_fname` as deprecated.
+    local from_fname, uri = vim.uri_from_fname, rawget(vim, "uri")
+    local old_calls = 0
+    vim.uri = uri or { from_fname = from_fname, to_fname = vim.uri_to_fname }
+    vim.uri_from_fname = function(...)
+      old_calls = old_calls + 1
+      return from_fname(...)
+    end
     local ok, err = pcall(fn, seen)
+    vim.uri, vim.uri_from_fname = uri, from_fname
     util.run_detached, package.loaded[default_mod] = detached, orig_default
     if not ok then error(err, 0) end
+    H.eq(old_calls, 0, "the deprecated function is not called")
   end
 
   H.tmpdir(function(dir)
@@ -49,7 +59,7 @@ return function(H)
         registry.dispatch("browser", ctx)
         H.contains(seen[#seen], "file://", name .. " is opened as a file")
         H.eq(
-          slash(vim.uri_to_fname(seen[#seen])):lower(),
+          slash(require("lib.nvim.uri").to_fname(seen[#seen])):lower(),
           (dir .. "/" .. name):lower(),
           "the file:// URL of " .. name .. " names that file"
         )

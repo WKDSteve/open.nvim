@@ -38,7 +38,7 @@ return {
         for _, call in ipairs(require("testing.fake_programs").read(vim.env.TESTING_FAKES)) do
           local last = call.argv[#call.argv]:gsub('"', "")
           if last:lower():match("^file:") then
-            last = vim.uri_to_fname(last)
+            last = require("lib.nvim.uri").to_fname(last)
           end
           out[#out + 1] = vim.fs.basename(vim.fs.normalize(last, { expand_env = false }))
         end
