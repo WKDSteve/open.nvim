@@ -95,7 +95,8 @@ Redirects a read of any matching path to the system default application
 handler) instead of loading it as a text buffer, then wipes the empty
 placeholder buffer Neovim created for the read. Fires for `:e`, `gf`, a
 picker result, or a tree plugin's `<CR>` alike — `BufReadCmd` is Neovim's
-own read hook, not something any one caller opts into.
+own read hook, not something any one caller opts into. A read without a
+window (`:vimgrep`, `bufload()`) gets the file as text and opens nothing.
 
 Set `office_open.enabled = false`, or `office_open.extensions = {}`, to
 disable it. See [docs/configuration.md](configuration.md#office_open).
