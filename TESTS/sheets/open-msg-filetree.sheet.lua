@@ -25,6 +25,7 @@ return {
     },
   },
   fakes = {
+    "rundll32",
     "explorer",
     "open",
     "xdg-open",

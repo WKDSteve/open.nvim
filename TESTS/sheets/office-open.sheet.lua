@@ -11,6 +11,7 @@ return {
   -- the starters this sheet can reach: Windows, macOS and Linux open through explorer / open / xdg-open; WSL
   -- (safety net, fixtures/openers.lua) through explorer.exe or rundll32.exe
   fakes = {
+    "rundll32",
     "explorer",
     "open",
     "xdg-open",

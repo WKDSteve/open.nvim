@@ -17,7 +17,7 @@ return {
     "xdg-open",
     "open",
     "explorer.exe",
-    "rundll32.exe",
+    "rundll32",
     "nautilus",
   },
   prompts = "real",

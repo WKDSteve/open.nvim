@@ -24,6 +24,16 @@ local INSTALLED = {
 
 local installed = {}
 
+---Keep an argv. lib.nvim names a program of Windows by its full path, on a real Windows: only its name counts here.
+---@param argv string[]
+local function keep(argv)
+  local name = argv[1]:match("[/\\]([^/\\]+)$")
+  if name == "rundll32.exe" or name == "explorer.exe" then
+    argv = vim.list_extend({ name }, argv, 2)
+  end
+  M.argv[#M.argv + 1] = argv
+end
+
 ---Replace the ways to start a program and to look for one.
 function M.record()
   vim.system = function(argv, _, on_exit)
@@ -31,7 +41,7 @@ function M.record()
     if argv[1] == "wslpath" then
       result.stdout = M.wsl_path(argv[3]) .. "\n"
     else
-      M.argv[#M.argv + 1] = argv
+      keep(argv)
     end
     if type(on_exit) == "function" then on_exit(result) end
     return {
@@ -41,7 +51,7 @@ function M.record()
     }
   end
   vim.fn.jobstart = function(argv)
-    M.argv[#M.argv + 1] = argv
+    keep(argv)
     return 1
   end
   vim.fn.executable = function(name)

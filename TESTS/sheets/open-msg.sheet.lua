@@ -9,6 +9,7 @@ return {
   engine = "rpc",
   sizes = { { rows = 16, cols = 160 } },
   fakes = {
+    "rundll32",
     "explorer",
     "open",
     "xdg-open",
