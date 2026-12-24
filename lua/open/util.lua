@@ -15,6 +15,7 @@ local M = {}
 -- ---------------------------------------------------------------------------
 
 ---The path a handler works on: the one the context found on disk, else the text with `~` and variables expanded.
+---A text that names a file (a buffer, the cwd, a resolved `path=`) is that name already.
 ---
 ---expand_path, not vim.fn.expand: the text is a visual selection, <cWORD>, or the verbatim `:Open` scope argument,
 ---and vim.fn.expand() runs a backtick span through &shell as command substitution besides treating
@@ -22,7 +23,8 @@ local M = {}
 ---@param ctx OpenNvim.Context
 ---@return string
 function M.target_path(ctx)
-  return ctx.path or require("lib.nvim.cross.fs.expand_path")(ctx.text)
+  if ctx.path or ctx.names_file then return ctx.path or ctx.text end
+  return require("lib.nvim.cross.fs.expand_path")(ctx.text)
 end
 
 ---The path a context names when nothing is there: no URI of any scheme (`mailto:`, `ssh:`; one letter is a drive),
