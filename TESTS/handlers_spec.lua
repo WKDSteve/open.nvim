@@ -31,7 +31,7 @@ return function(H)
       return true
     end
     H.ok(
-      handlers.default.run({ text = "/some/file" }),
+      handlers.default.run({ text = "/some/file", path = "/some/file" }),
       "default handler succeeds when open_default succeeds"
     )
     H.eq(seen, "/some/file", "default handler passes the context text through unchanged")
@@ -40,7 +40,7 @@ return function(H)
       return false, "no association"
     end
     H.falsy(
-      handlers.default.run({ text = "/x" }),
+      handlers.default.run({ text = "/x", path = "/x" }),
       "default handler reports failure from open_default"
     )
 
@@ -60,7 +60,10 @@ return function(H)
       seen = target
       return true
     end
-    H.ok(handlers.image.run({ text = "/pic.png" }), "image handler falls back to open_default")
+    H.ok(
+      handlers.image.run({ text = "/pic.png", path = "/pic.png" }),
+      "image handler falls back to open_default"
+    )
     H.eq(seen, "/pic.png", "the fallback receives the same target")
 
     package.loaded[mod_name] = orig
@@ -87,7 +90,10 @@ return function(H)
       return true
     end
 
-    H.ok(handlers.image.run({ text = "/pic.png" }), "image handler succeeds via images.nvim")
+    H.ok(
+      handlers.image.run({ text = "/pic.png", path = "/pic.png" }),
+      "image handler succeeds via images.nvim"
+    )
     H.eq(shown_with, "/pic.png", "images.show() received the target")
     H.falsy(fallback_called, "open_default is not reached when images.nvim handled it")
 
@@ -115,7 +121,7 @@ return function(H)
     end
 
     H.ok(
-      handlers.image.run({ text = "/pic.png" }),
+      handlers.image.run({ text = "/pic.png", path = "/pic.png" }),
       "images.show " .. mode .. ": the system app opens it"
     )
     H.eq(seen, "/pic.png", "images.show " .. mode .. ": the fallback receives the target")

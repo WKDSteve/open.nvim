@@ -19,6 +19,12 @@ local M = {}
 ---@param ctx OpenNvim.Context
 ---@return boolean
 local function run(ctx)
+  local missing = require("open.util").missing_path(ctx)
+  if missing then
+    notify.error("Path does not exist: " .. missing)
+    return false
+  end
+
   local ok, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
   if ok then
     notify.info(ctx.text)

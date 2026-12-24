@@ -25,6 +25,19 @@ function M.target_path(ctx)
   return ctx.path or require("lib.nvim.cross.fs.expand_path")(ctx.text)
 end
 
+---The path a context names when nothing is there: no URI of any scheme (`mailto:`, `ssh:`; one letter is a drive),
+---not found by the context and not on disk. nil otherwise. explorer.exe, which the system opener is on Windows,
+---answers such a path with an unrelated folder window.
+---@param ctx OpenNvim.Context
+---@return string|nil
+function M.missing_path(ctx)
+  if ctx.is_url or ctx.path then return nil end
+  if ctx.text:match("^%a[%w+.-]+:") or ctx.text:match("^www%.") then return nil end
+  local path = M.target_path(ctx)
+  if vim.uv.fs_lstat(path) then return nil end
+  return path
+end
+
 -- ---------------------------------------------------------------------------
 -- Process spawning
 -- ---------------------------------------------------------------------------
