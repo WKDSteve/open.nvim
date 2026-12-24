@@ -17,4 +17,9 @@ return function(H)
   H.eq(targets("(see " .. wiki .. ")."), wiki, "in a parenthesis")
   H.eq(targets("[w](" .. wiki .. ")"), wiki, "markdown link with parentheses")
   H.eq(targets("[a](x) (https://example.com/b)"), "x https://example.com/b", "two links")
+  H.eq(
+    targets("(https://a.example),(https://b.example)"),
+    "https://a.example https://b.example",
+    "a parenthesis the URL did not open ends it"
+  )
 end
