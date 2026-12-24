@@ -73,9 +73,12 @@ end
 ---@param text string
 ---@return boolean
 local function looks_like_url(text)
-  return text:match("^https?://") ~= nil
-    or text:match("^ftp://") ~= nil
-    or text:match("^www%.") ~= nil
+  -- schemes and host names have no case
+  local lower = text:sub(1, 8):lower()
+  return lower:match("^https?://") ~= nil
+    or lower:match("^ftp://") ~= nil
+    or lower:match("^file://") ~= nil
+    or lower:match("^www%.") ~= nil
 end
 
 ---The URL a word wraps in quotes, brackets, a markdown link or `href="…"`, without the punctuation around it. nil for
@@ -350,9 +353,7 @@ function M.default_target(signals)
   if signals.tree_path then return cfg.default_filemanager end
 
   local probe = signals.cfile or signals.cword or signals.buffer_path or ""
-  if probe:match("^https?://") or probe:match("^ftp://") or probe:match("^www%.") then
-    return cfg.default_browser
-  end
+  if looks_like_url(probe) then return cfg.default_browser end
 
   return cfg.default_filemanager
 end
@@ -368,9 +369,7 @@ function M.candidate_targets(signals)
   if signals.tree_path then return { cfg.default_filemanager } end
 
   local probe = signals.cfile or signals.cword or signals.buffer_path or ""
-  local is_url = probe:match("^https?://") or probe:match("^ftp://") or probe:match("^www%.")
-
-  if is_url then return { cfg.default_browser, "notepad" } end
+  if looks_like_url(probe) then return { cfg.default_browser, "notepad" } end
 
   if signals.cfile_path then return { cfg.default_filemanager, "split", "vsplit", "tab" } end
 
