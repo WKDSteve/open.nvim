@@ -35,6 +35,12 @@ local function run(ctx)
     notify.info("images.nvim not installed — opening in the system application")
   end
 
+  local missing = require("open.util").missing_path(ctx)
+  if missing then
+    notify.error("Path does not exist: " .. missing)
+    return false
+  end
+
   local opened, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
   if not opened then notify.error(err or ("Cannot determine how to open: " .. ctx.text)) end
   return opened
