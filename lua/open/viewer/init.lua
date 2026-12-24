@@ -220,8 +220,8 @@ end
 ---@return string
 function M.display_target(lk)
   if lk.is_url then return lk.target end
-  local cwd = vim.fs.normalize(vim.fn.getcwd())
-  local t = vim.fs.normalize(lk.target)
+  local cwd = vim.fs.normalize(vim.fn.getcwd(), { expand_env = false })
+  local t = vim.fs.normalize(lk.target, { expand_env = false })
   if t:sub(1, #cwd + 1) == cwd .. "/" then return t:sub(#cwd + 2) end
   return t
 end

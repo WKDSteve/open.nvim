@@ -10,6 +10,7 @@ return function(H)
   require("open").setup({})
   local context = require("open.context")
   local registry = require("open.registry")
+  local scan = require("open.viewer.scan")
 
   ---@param fn fun(literal: string, other: string)
   local function with_folders(fn)
@@ -122,5 +123,36 @@ return function(H)
       other .. "/new.md",
       "a path in the text of a buffer resolves $VAR"
     )
+  end)
+
+  -- viewer --------------------------------------------------------------------
+  with_folders(function(literal, other)
+    H.write(literal .. "/page.md", "mine")
+    H.write(other .. "/page.md", "foreign")
+    H.eq(
+      scan.resolve("page.md", literal),
+      literal .. "/page.md",
+      "viewer: a link beside the file it was found in"
+    )
+    H.eq(
+      scan.resolve(literal .. "/page.md", nil),
+      other .. "/page.md",
+      "viewer: $VAR in an absolute link is resolved"
+    )
+    vim.env[VAR .. "_ROOT"] = "$" .. VAR
+    H.eq(
+      scan.resolve(vim.fs.dirname(literal) .. "/$" .. VAR .. "_ROOT/page.md", nil),
+      literal .. "/page.md",
+      "viewer: and only once"
+    )
+    vim.env[VAR .. "_ROOT"] = nil
+    vim.uv.chdir(vim.fs.dirname(literal))
+    H.eq(
+      require("open.viewer").display_target({ target = literal .. "/page.md" }),
+      "$" .. VAR .. "/page.md",
+      "viewer: the list shows the name as it is"
+    )
+    local found = scan.from_line("see ./page.md there", 1, { paths = true, base_dir = literal })
+    H.eq(found[1].target, literal .. "/page.md", "viewer: a path in the text beside its file")
   end)
 end

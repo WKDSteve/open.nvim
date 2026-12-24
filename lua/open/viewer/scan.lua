@@ -109,10 +109,13 @@ function M.resolve(target, base_dir)
     -- is a markdown link target parsed out of buffer text, so a backtick
     -- span in it must not run through &shell.
     local expand_path = require("lib.nvim.cross.fs.expand_path")
-    return vim.fs.normalize(vim.fn.fnamemodify(expand_path(path), ":p")) .. frag
+    return vim.fs.normalize(vim.fn.fnamemodify(expand_path(path), ":p"), { expand_env = false })
+      .. frag
   end
   if not base_dir or base_dir == "" then return target end
-  return vim.fs.normalize(vim.fn.fnamemodify(base_dir .. "/" .. path, ":p")) .. frag
+  -- the directory the link was found in is a real name: a `$NAME` in it stays
+  return vim.fs.normalize(vim.fn.fnamemodify(base_dir .. "/" .. path, ":p"), { expand_env = false })
+    .. frag
 end
 
 --- Does `tok` look like a filesystem path, and does it exist?
@@ -140,7 +143,9 @@ local function resolve_path(tok, base_dir)
 
   for _, c in ipairs(candidates) do
     local p = vim.fn.fnamemodify(c, ":p")
-    if vim.fn.filereadable(p) == 1 or vim.fn.isdirectory(p) == 1 then return vim.fs.normalize(p) end
+    if vim.fn.filereadable(p) == 1 or vim.fn.isdirectory(p) == 1 then
+      return vim.fs.normalize(p, { expand_env = false })
+    end
   end
   return nil
 end
