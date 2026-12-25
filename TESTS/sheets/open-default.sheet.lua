@@ -5,7 +5,7 @@
 return {
   id = "open.default",
   feature = "open.default",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: :Open default on a file name starts the system default application with that file",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },

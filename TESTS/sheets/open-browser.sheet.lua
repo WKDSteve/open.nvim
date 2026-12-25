@@ -4,7 +4,7 @@
 return {
   id = "open.browser",
   feature = "open.browser",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: <leader>ob on an https link starts the default browser with that URL",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },

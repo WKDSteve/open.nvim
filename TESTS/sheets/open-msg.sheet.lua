@@ -4,7 +4,7 @@
 return {
   id = "open.msg",
   feature = "open.office-open",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: :edit on an Outlook .msg opens it outside, a .msg with text is a normal buffer",
   engine = "rpc",
   sizes = { { rows = 16, cols = 160 } },

@@ -4,7 +4,7 @@
 -- Without `feature`: images.nvim is a neighbour that CI does not check out.
 return {
   id = "open.image-drawn",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: :Open image with images.nvim draws the picture in the terminal and starts no program",
   engine = "pty",
   sizes = { { rows = 30, cols = 160 } },

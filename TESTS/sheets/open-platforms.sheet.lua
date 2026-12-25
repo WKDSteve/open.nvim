@@ -5,7 +5,7 @@
 return {
   id = "open.platforms",
   feature = "open.filemanager",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: on Windows, WSL, macOS and Linux a URL keeps its & and the file manager selects the file",
   engine = "rpc",
   sizes = { { rows = 20, cols = 200 } },

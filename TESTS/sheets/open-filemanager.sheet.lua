@@ -5,7 +5,7 @@
 return {
   id = "open.filemanager",
   feature = "open.filemanager",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: <leader>of on a folder name starts the system file manager on that folder",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },

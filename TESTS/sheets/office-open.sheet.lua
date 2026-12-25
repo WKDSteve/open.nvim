@@ -4,7 +4,7 @@
 return {
   id = "open.office-open",
   feature = "open.office-open",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: :edit report.docx hands the document to the system application and leaves no buffer behind",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },

@@ -6,7 +6,7 @@
 -- Without `feature`: filetree.nvim is a neighbour that CI does not check out.
 return {
   id = "open.msg-filetree",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: <CR> on an Outlook .msg in filetree.nvim opens it outside and leaves the windows alone",
   engine = "rpc",
   sizes = { { rows = 20, cols = 120 } },

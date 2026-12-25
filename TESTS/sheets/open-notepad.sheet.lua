@@ -4,7 +4,7 @@
 return {
   id = "open.notepad",
   feature = "open.notepad",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: :Open notepad on a word starts the GUI text editor on a temp file holding that word",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },

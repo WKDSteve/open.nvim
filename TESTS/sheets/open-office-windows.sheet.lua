@@ -6,7 +6,7 @@
 return {
   id = "open.office-windows",
   feature = "open.office-open",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: after :edit, gf and :split on Office documents the editor has its buffers, changes and windows",
   engine = "rpc",
   sizes = { { rows = 16, cols = 160 } },
