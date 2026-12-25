@@ -4,7 +4,7 @@
 return {
   id = "open.image",
   feature = "open.image",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: <leader>oi on an image name without images.nvim hands the image to the system application",
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },

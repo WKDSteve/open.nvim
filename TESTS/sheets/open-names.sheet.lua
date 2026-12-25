@@ -6,7 +6,7 @@
 return {
   id = "open.names",
   feature = "open.default",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: odd file names reach the programs whole, a file that is not saved and Esc start nothing",
   engine = "rpc",
   sizes = { { rows = 20, cols = 160 } },

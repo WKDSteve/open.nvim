@@ -4,7 +4,7 @@
 -- The control: a browser that is not installed starts nothing and is not replaced by another one.
 return {
   id = "open.named-browser",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: :Open firefox, chrome, chromium, edge, brave and opera start that browser with the URL",
   engine = "rpc",
   sizes = { { rows = 16, cols = 160 } },

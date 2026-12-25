@@ -4,7 +4,7 @@
 -- Without `feature`: Windows and macOS cannot run a program called `wslpath`.
 return {
   id = "open.notepad-wsl",
-  task = "open.nvim/abnahme-system-oeffner-von-hand-fenster-gehen-wirklich-auf",
+  task = "open.nvim/abnahme-runde-open-nvim-im-echten-editor",
   title = "open.nvim: :Open notepad under WSL gives notepad.exe the Windows path of the temp file",
   engine = "rpc",
   sizes = { { rows = 16, cols = 160 } },
