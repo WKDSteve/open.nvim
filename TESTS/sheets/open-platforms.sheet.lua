@@ -27,7 +27,8 @@ return {
       -- the PowerShell script of lib.nvim gets the path and is told to select it
       _G.selects = function(path)
         local argv = _G.P.argv[4]
-        return eq({ argv[#argv - 2], argv[#argv - 1], argv[#argv] }, { "-Path", path, "-Select" })
+        local tail = "\n} -Path '" .. path .. "' -Select" -- behind the script itself, all one argument
+        return eq({ argv[#argv - 1], argv[#argv]:sub(-#tail) }, { "-Command", tail })
       end
       _G.P.record()]],
       note = "a note with the link, the cursor on it; from here on nothing is started, only recorded",

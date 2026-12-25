@@ -1,7 +1,7 @@
--- The file-manager key on a folder name reveals it through `lib.nvim.cross.reveal_in_fm`: on Windows PowerShell runs
--- the raise script (`win_reveal.ps1 -Path <folder>`), on macOS `open <folder>`, on Linux the first manager on PATH
--- (`xdg-open <folder>`). A folder, not a file, so every platform takes its first launcher. The launchers are recording
--- stand-ins (TESTS/sheets/fixtures/openers.lua).
+-- The file-manager key on a folder name reveals it through `lib.nvim.cross.reveal_in_fm`: on Windows PowerShell gets
+-- the text of the raise script (`win_reveal.ps1`, then `-Path '<folder>'`), on macOS `open <folder>`, on Linux the first
+-- manager on PATH (`xdg-open <folder>`). A folder, not a file, so every platform takes its first launcher. The launchers
+-- are recording stand-ins (TESTS/sheets/fixtures/openers.lua).
 return {
   id = "open.filemanager",
   feature = "open.filemanager",
@@ -37,7 +37,7 @@ return {
     { keys = " of", note = "<leader>of" },
     { wait = "#_G.O.calls() == 1", note = "one launcher was started" },
     {
-      expect = [[_G.O.last_arg():match("notes%-dir[/\\]?$") ~= nil]],
+      expect = [[_G.O.last_arg():match("notes%-dir[/\\]?'?$") ~= nil]],
       note = "the launcher got the folder under the cursor",
     },
     { expect = [[_G.O.said("notes-dir")]], note = "the user is told what was revealed" },
