@@ -25,6 +25,9 @@ with `<Tab>` completion, defined in
 | `:UrlView [scope] [options]` | Shallow wrapper pinning `kind=urls`; name from `viewer.commands.urls`, `false` disables it |
 | `:MDLinksView [scope] [options]` | Shallow wrapper pinning `kind=mdlinks`; name from `viewer.commands.mdlinks` |
 
+`viewer.commands.all` (default `false`) adds a third wrapper for every link
+kind under the name you give it.
+
 `:Open` tab-completion:
 - 1st arg (`target`) → `viewer` and all registered handler keys (see `:Open`
   in [commands.md](commands.md)).
