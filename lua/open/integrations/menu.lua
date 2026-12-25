@@ -16,7 +16,8 @@
 --- resolution instead of always showing all of them regardless of what is
 --- under the cursor: "Open in Browser" only appears when the resolved target
 --- is actually a URL, "Reveal in File Manager" / "Open in Terminal" only
---- when it resolves to an existing path. Opt out entirely via
+--- when it resolves to an existing path. A path on another computer is offered
+--- without a look at it (`open.foreign`): the look comes with the choice. Opt out entirely via
 --- `config.menu.enable = false`.
 ---
 --- The entry builders are ui.nvim's `ui.contextmenu` (`group`/`entry`/
@@ -84,7 +85,7 @@ function M.items(_opts)
   local out = {}
 
   context.with_cache(function()
-    local signals = context.gather()
+    local signals = context.gather({ unasked = true })
 
     local default_target = context.default_target(signals)
     local default_ctx = context.resolve(nil, default_target, signals)
@@ -104,12 +105,24 @@ function M.items(_opts)
       cm.entry(browser_ctx ~= nil and browser_ctx.is_url, "Open in Browser", function()
         require("open").open(cfg.default_browser)
       end, keymaps.open_browser, { icon = icon.browser }),
-      cm.entry(fm_ctx ~= nil and fm_ctx.is_path, "Reveal in File Manager", function()
-        require("open").open(cfg.default_filemanager)
-      end, keymaps.open_manager, { icon = icon.manager }),
-      cm.entry(term_ctx ~= nil and term_ctx.is_path, "Open in Terminal", function()
-        require("open").open("terminal")
-      end, nil, { icon = icon.terminal })
+      cm.entry(
+        signals.unchecked or (fm_ctx ~= nil and fm_ctx.is_path),
+        "Reveal in File Manager",
+        function()
+          require("open").open(cfg.default_filemanager)
+        end,
+        keymaps.open_manager,
+        { icon = icon.manager }
+      ),
+      cm.entry(
+        signals.unchecked or (term_ctx ~= nil and term_ctx.is_path),
+        "Open in Terminal",
+        function()
+          require("open").open("terminal")
+        end,
+        nil,
+        { icon = icon.terminal }
+      )
     )
 
     -- Always available: scans the current buffer for links regardless of

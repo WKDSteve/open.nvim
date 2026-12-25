@@ -103,6 +103,10 @@ Since open.nvim acts on any buffer — including a focused Neo-tree / nvim-tree
 / netrw buffer — entries self-gate against the same `open.context`
 resolution `:Open` itself uses: "Open in Browser" only appears when the
 resolved target is a URL, "Reveal in File Manager" / "Open in Terminal" only
-when it resolves to an existing path. "List Links Here" (`:Open viewer %`) is
+when it resolves to an existing path. On Windows a path on another computer
+(`//server/share/x`) is offered without a look at it: the look alone connects to
+that computer. The look comes with the choice, as it does with
+`:Open` and the keys. The computers of the current file and of the working
+directory are looked at right away. "List Links Here" (`:Open viewer %`) is
 always offered. Opt out entirely with `menu = { enable = false }` in
 `setup()` — see [docs/configuration.md](configuration.md#menu).

@@ -62,6 +62,8 @@
 ---@field cword       string|nil  Raw <cWORD> text under the cursor, if any
 ---@field visual      string|nil  Visual selection text (only set while in Visual mode via <Cmd>)
 ---@field buffer_path string|nil  Path of the current buffer, if it has a name
+---@field unasked     boolean|nil Gathered for a menu or a preview: no path on another computer is looked at
+---@field unchecked   boolean|nil cfile may be a path on another computer, and was not looked at
 
 -- ---------------------------------------------------------------------------
 -- Handler
@@ -106,6 +108,8 @@
 ---@field col        integer                0-based byte column
 ---@field file       string|nil             Absolute source path, when known
 ---@field bufnr      integer|nil            Source buffer, when it came from one
+---@field unchecked  boolean|nil            The target is on another computer and was not looked at yet
+---@field base_dir   string|nil             With `unchecked`: the directory a relative target is resolved against
 
 --- What `:Open viewer` (and its wrapper commands) hand to `viewer.run`, and
 --- what `bindings/usrcmds.lua` builds out of the parsed command line.

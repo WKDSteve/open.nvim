@@ -37,6 +37,13 @@ local function check_lib_nvim()
     vim.health.error("lib.nvim.notify not found", { 'Install "WKDSteve/lib.nvim"' })
   end
 
+  if not pcall(require, "lib.nvim.fs.foreign_host") then
+    vim.health.warn("lib.nvim has no lib.nvim.fs.foreign_host (lib.nvim too old)", {
+      "Update lib.nvim: it tells a path on another computer from one on this computer. Without it the context menu, "
+        .. "the preview and the list of links look at no path that is not plainly on this one.",
+    })
+  end
+
   -- The :Open command itself is built on lib.nvim.bindings.usercmd.composer.
   if pcall(require, "lib.nvim.bindings.usercmd.composer") then
     vim.health.ok("lib.nvim.bindings.usercmd.composer available")

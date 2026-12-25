@@ -7,7 +7,8 @@
 Reports:
 - Neovim version and `vim.system` availability
 - `lib.nvim.notify` and `lib.nvim.bindings.usercmd.composer` presence (the `:Open`
-  command is built on the composer)
+  command is built on the composer), and `lib.nvim.fs.foreign_host`, which says
+  which paths a menu, a preview or a list of links must not look at by itself
 - Detected platform (Windows / WSL / macOS / Linux)
 - Per-platform tool availability (explorer.exe, xdg-open, rundll32.exe, …)
 - `setup()` options: unrecognized keys (with a "did you mean" hint) and

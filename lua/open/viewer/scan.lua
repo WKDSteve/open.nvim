@@ -104,10 +104,16 @@ end
 
 --- Resolve a relative link target against the directory of its source file.
 --- URLs, anchors, and absolute paths pass through unchanged.
+---
+--- A path on another computer is not looked at (`open.foreign`), as a list of links is not the wish to open one of
+--- them. It comes back as it is written, with `true` behind it.
 ---@param target string
 ---@param base_dir string|nil
+---@param opts { own?: table<string, true>, asked?: boolean }|nil  own: the computers of the user, else those of
+---  `base_dir`, the buffer and the cwd; asked: the user chose this link
 ---@return string
-function M.resolve(target, base_dir)
+---@return boolean|nil unchecked
+function M.resolve(target, base_dir, opts)
   if target == "" or M.is_url(target) or M.is_anchor(target) then return target end
   -- Split a trailing "#anchor" off before touching the filesystem: the
   -- fragment is not part of the filename, and leaving it on would make every
@@ -117,26 +123,43 @@ function M.resolve(target, base_dir)
   frag = frag or ""
   if path == "" then return target end
 
+  opts = opts or {}
+  local foreign = require("open.foreign")
+  local own = opts.own or foreign.own(base_dir)
+  ---@param p string
+  ---@return string
+  ---@return boolean elsewhere
+  local function absolute(p)
+    if not opts.asked and foreign.elsewhere(p, own) then
+      -- `:p` looks at it, too
+      return vim.fs.normalize(p, { expand_env = false }), true
+    end
+    return vim.fs.normalize(vim.fn.fnamemodify(p, ":p"), { expand_env = false }), false
+  end
+
   ---@param p string
   ---@return string|nil
+  ---@return boolean|nil elsewhere
   local function full(p)
     if is_absolute(p) then
       -- lib.nvim.cross.fs.expand_path, not vim.fn.expand() (SEC-34): `p`
       -- is a markdown link target parsed out of buffer text, so a backtick
       -- span in it must not run through &shell.
       local expand_path = require("lib.nvim.cross.fs.expand_path")
-      return vim.fs.normalize(vim.fn.fnamemodify(expand_path(p), ":p"), { expand_env = false })
+      return absolute(expand_path(p))
     end
     if not base_dir or base_dir == "" then return nil end
     -- the directory the link was found in is a real name: a `$NAME` in it stays
-    return vim.fs.normalize(vim.fn.fnamemodify(base_dir .. "/" .. p, ":p"), { expand_env = false })
+    return absolute(base_dir .. "/" .. p)
   end
 
-  local abs = full(path)
+  local abs, unchecked = full(path)
   if not abs then return target end
+  if unchecked then return abs .. frag, true end
   -- `my%20notes.md` is how a link spells a space; a file of that very name wins
   if path:find("%%%x%x") and not vim.uv.fs_stat(abs) then
-    local decoded = full(vim.uri_decode(path))
+    local decoded, elsewhere = full(vim.uri_decode(path))
+    if elsewhere then return abs .. frag, true end
     if decoded and vim.uv.fs_stat(decoded) then abs = decoded end
   end
   return abs .. frag
@@ -148,8 +171,9 @@ end
 ---@internal
 ---@param tok string
 ---@param base_dir string|nil
+---@param own table<string, true>|nil  the computers of the user, see M.resolve
 ---@return string|nil abs
-local function resolve_path(tok, base_dir)
+local function resolve_path(tok, base_dir, own)
   if tok == "" or #tok < 3 then return nil end
   -- Must contain a separator or start with ~ — a bare word is not a path.
   if not (tok:find("[/\\]") or tok:match("^~")) then return nil end
@@ -165,10 +189,14 @@ local function resolve_path(tok, base_dir)
   end
   candidates[#candidates + 1] = expanded
 
+  local foreign = require("open.foreign")
+  own = own or foreign.own(base_dir)
   for _, c in ipairs(candidates) do
-    local p = vim.fn.fnamemodify(c, ":p")
-    if vim.fn.filereadable(p) == 1 or vim.fn.isdirectory(p) == 1 then
-      return vim.fs.normalize(p, { expand_env = false })
+    if not foreign.elsewhere(c, own) then
+      local p = vim.fn.fnamemodify(c, ":p")
+      if vim.fn.filereadable(p) == 1 or vim.fn.isdirectory(p) == 1 then
+        return vim.fs.normalize(p, { expand_env = false })
+      end
     end
   end
   return nil
@@ -177,7 +205,7 @@ end
 --- Extract links from a single line.
 ---@param line string
 ---@param lnum integer
----@param opts { paths?: boolean, base_dir?: string }|nil
+---@param opts { paths?: boolean, base_dir?: string, own?: table<string, true> }|nil
 ---@return OpenNvim.Viewer.Link[]
 function M.from_line(line, lnum, opts)
   opts = opts or {}
@@ -196,10 +224,13 @@ function M.from_line(line, lnum, opts)
       -- `[a](url "title")`
       local bare = trim(target):gsub('%s+"[^"]*"$', ""):gsub("%s+'[^']*'$", "")
       local raw = strip_angle_brackets(bare)
+      local resolved, unchecked = M.resolve(raw, opts.base_dir, { own = opts.own })
       out[#out + 1] = {
         display = ("[%s](%s)"):format(text, raw),
         raw_target = raw,
-        target = M.resolve(raw, opts.base_dir),
+        target = resolved,
+        unchecked = unchecked,
+        base_dir = unchecked and opts.base_dir or nil,
         text = text,
         kind = "mdlink",
         is_url = M.is_url(raw),
@@ -256,7 +287,7 @@ function M.from_line(line, lnum, opts)
       local s, e, tok = line:find("([%w%._%-~/\\:]+)", pos)
       if not s then break end
       if not is_covered(s) then
-        local abs = resolve_path(strip_trailing_punct(tok), opts.base_dir)
+        local abs = resolve_path(strip_trailing_punct(tok), opts.base_dir, opts.own)
         if abs then
           out[#out + 1] = {
             display = tok,
@@ -286,6 +317,7 @@ function M.from_source(src, opts)
   opts = opts or {}
   local out = {}
   local base_dir = src.file and vim.fn.fnamemodify(src.file, ":h") or vim.fn.getcwd()
+  local own = require("open.foreign").own(base_dir)
   local in_fence = false
 
   for i, line in ipairs(src.lines) do
@@ -295,6 +327,7 @@ function M.from_source(src, opts)
       local found = M.from_line(line, src.first + i - 1, {
         paths = opts.paths,
         base_dir = base_dir,
+        own = own,
       })
       for _, lk in ipairs(found) do
         if opts.anchors == true or not lk.is_anchor then

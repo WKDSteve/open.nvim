@@ -149,29 +149,48 @@ end
 ---@internal
 ---@param candidate string|nil
 ---@param as_is boolean|nil  the name is a finished path (a buffer, the cwd, `path=` once resolved): nothing to expand
+---@param unasked boolean|nil  nobody asked for this path: one on another computer is not looked at (`open.foreign`)
 ---@return string|nil
-local function resolve_existing_path(candidate, as_is)
+---@return boolean|nil unchecked  true when a path was left out for that
+local function resolve_existing_path(candidate, as_is, unasked)
   if type(candidate) ~= "string" or candidate == "" then return nil end
+
+  local foreign = unasked and require("open.foreign")
+  local own = foreign and foreign.own()
+  local unchecked
+  -- each spelling is asked about as it is looked at: a variable, or the folder in front, can make another computer of it
+  local function there(path)
+    if foreign and foreign.elsewhere(path, own) then
+      unchecked = true
+      return false
+    end
+    return vim.uv.fs_stat(path) ~= nil
+  end
 
   -- lib.nvim.cross.fs.expand_path, not vim.fn.expand(): `candidate` is
   -- buffer/user text (<cfile>, the literal `:Open` scope argument, ...), and
   -- vim.fn.expand() runs a backtick span through &shell as command
   -- substitution besides treating `%`/`#`/`<cfile>` as Vim specials
   -- (SEC-34). expand_path only expands `~` and environment variables.
-  if vim.uv.fs_stat(candidate) then return absolute(candidate) end
+  if there(candidate) then return absolute(candidate) end
   if not as_is then
     local expanded = require("lib.nvim.cross.fs.expand_path")(candidate)
-    if expanded ~= "" and vim.uv.fs_stat(expanded) then return absolute(expanded) end
+    if expanded ~= "" and there(expanded) then return absolute(expanded) end
   end
 
-  local bufdir = vim.fn.expand("%:p:h")
+  -- not relative, so there is nothing to look for behind a folder
+  if unchecked then return nil, true end
+
+  -- `:p` looks at the file, too
+  local hidden = foreign and foreign.elsewhere(vim.api.nvim_buf_get_name(0), own)
+  local bufdir = hidden and "" or vim.fn.expand("%:p:h")
   if bufdir ~= "" then
     local sep = package.config:sub(1, 1)
     local joined = bufdir:gsub("[/\\]$", "") .. sep .. candidate
-    if vim.uv.fs_stat(joined) then return joined end
+    if there(joined) then return joined end
   end
 
-  return nil
+  return nil, unchecked
 end
 
 -- ---------------------------------------------------------------------------
@@ -326,18 +345,23 @@ local PATH_TARGETS = {
 
 ---Gather raw context signals without making any target-specific decision.
 ---Memoized for the duration of an enclosing `M.with_cache()` call.
+---
+---With `unasked` a path on another computer is not looked at, neither here nor in a `resolve()` that gets these signals;
+---`signals.unchecked` says that the one under the cursor was left out. For a menu or a preview, where nobody asked to
+---open anything yet. Gather again, or call `M.asked(signals)`, once the user did.
+---@param opts { unasked?: boolean }|nil
 ---@return OpenNvim.Signals
-function M.gather()
+function M.gather(opts)
   if _cache_active and _cached_signals then return _cached_signals end
 
   ---@type OpenNvim.Signals
-  local signals = {}
+  local signals = { unasked = opts and opts.unasked or nil }
 
   signals.tree_path = resolve_tree_node_path()
 
   local cfile = vim.fn.expand("<cfile>")
   signals.cfile = (cfile ~= "" and cfile) or nil
-  signals.cfile_path = resolve_existing_path(signals.cfile)
+  signals.cfile_path, signals.unchecked = resolve_existing_path(signals.cfile, nil, signals.unasked)
 
   local cword = vim.fn.expand("<cWORD>")
   signals.cword = (cword ~= "" and cword) or nil
@@ -365,6 +389,20 @@ function M.gather()
   if _cache_active then _cached_signals = signals end
 
   return signals
+end
+
+---`signals` once the user chose to open what they name: a path that was not looked at is looked at now.
+---@param signals OpenNvim.Signals
+---@return OpenNvim.Signals
+function M.asked(signals)
+  if not signals.unasked then return signals end
+  local asked = vim.tbl_extend("force", {}, signals)
+  asked.unasked = nil
+  if signals.unchecked then
+    asked.unchecked = nil
+    asked.cfile_path = resolve_existing_path(signals.cfile)
+  end
+  return asked
 end
 
 ---Choose a handler key when the user gives no explicit target.
@@ -501,7 +539,8 @@ function M.resolve(arg, target, signals)
     return nil
   end
 
-  local path = resolve_existing_path(text, names_file)
+  -- a tree and the buffer itself are open already: only the text of a buffer can name what nobody asked for
+  local path = resolve_existing_path(text, names_file, signals.unasked and from_buffer)
   local ctx = {
     text = text,
     is_url = looks_like_url(text),

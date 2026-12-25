@@ -31,7 +31,7 @@ function M.picker(opts)
   local registry = require("open.registry")
 
   context.with_cache(function()
-    local signals = context.gather()
+    local signals = context.gather({ unasked = true })
     local handlers = registry.list()
 
     ---Best-effort preview of what `key` would open for the current context.
@@ -40,6 +40,10 @@ function M.picker(opts)
     ---@return string
     local function preview_line(key)
       local ok, ctx = pcall(context.resolve, nil, key, signals)
+      -- a handler for paths takes the path under the cursor, once there is a look at it
+      if signals.unchecked and (not ctx or (ctx.names_file and not signals.tree_path)) then
+        return signals.cfile .. "  (may be on another computer, not looked at yet)"
+      end
       if ok and ctx then return ctx.text end
       return "(nothing to open in the current context)"
     end
@@ -80,7 +84,7 @@ function M.picker(opts)
             actions.close(prompt_bufnr)
             if not entry then return end
 
-            local ctx = context.resolve(nil, entry.value.key, signals)
+            local ctx = context.resolve(nil, entry.value.key, context.asked(signals))
             if not ctx then
               require("lib.nvim.notify")
                 .create("[open.integrations.telescope]")

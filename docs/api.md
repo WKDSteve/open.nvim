@@ -102,6 +102,9 @@ end)
 visual selection, and buffer path — each a real editor-state read. Calling it
 repeatedly within one command invocation (e.g. once per candidate handler in
 a picker) is wasted work; `with_cache(fn)` memoizes `gather()`'s result for
-the duration of `fn`, so nested calls reuse the same read. `:Open` itself
+the duration of `fn`, so nested calls reuse the same read. A menu or a preview
+gathers with `context.gather({ unasked = true })`: a path of the text that is on
+another computer is then not looked at (`signals.unchecked`), until
+`context.asked(signals)` once the user chose. `:Open` itself
 runs through `with_cache` already — this only matters for code building on
 top of `open.context` directly.

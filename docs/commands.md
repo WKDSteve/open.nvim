@@ -135,7 +135,7 @@ lib.nvim's shared ignore list, and skip binary or oversized files.
 | `out=picker\|table\|clipboard\|mdlinks\|csv\|echo` | Where results go. Default `picker`. |
 | `out=file:<path>` | Write the rendered table to a file. |
 | `match=<lua pattern>` | Only scan files whose basename matches, e.g. `match=%.md$`. |
-| `--paths` | Also report filesystem paths, not just URLs (only ones that exist). |
+| `--paths` | Also report filesystem paths, not just URLs (only ones that exist; a path on another computer than the file, the buffer and the working directory is not looked up and not listed). |
 | `--anchors` | Include bare in-document anchors (`[Context](#context)`), which are dropped by default. |
 | `--dupes` | Keep duplicate targets (the default de-duplicates). |
 | `--flat` | Do not recurse into subdirectories. |

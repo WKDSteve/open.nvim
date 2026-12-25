@@ -16,7 +16,8 @@ the current buffer.
 
 Recognizes three syntactic shapes — bare URLs (`https://…`, `www.…`),
 markdown links (`[text](target)`), and, opt-in via `--paths`, bare
-filesystem paths that actually exist on disk — then filters on `kind`
+filesystem paths that actually exist on disk (one on another computer is not
+looked up; a markdown link to one is listed, and looked at once chosen) — then filters on `kind`
 (`urls`, `mdlinks`, `files`, `paths`, `all`). Scope defaults to the current
 buffer; `cwd` scans the working directory recursively (skipping `.git`,
 `node_modules`, and other conventional junk), `buffers` scans every listed

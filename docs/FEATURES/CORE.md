@@ -136,7 +136,8 @@ resolvers only run when the keyword is actually used.
 Reveal in File Manager, Open in Terminal, List Links Here — in the context-menu entry shape, self-gated against
 the same `open.context` resolution `:Open` itself uses: "Open in Browser"
 only appears when the resolved target is a URL, "Reveal in File Manager" /
-"Open in Terminal" only when it resolves to an existing path. open.nvim has
+"Open in Terminal" only when it resolves to an existing path, or names one on
+another computer, which is looked at only once it is chosen. open.nvim has
 no dependency on `menu` and never opens a context menu itself — a host
 (typically your own `<RightMouse>` dispatcher) composes the entries into
 its own menu.
