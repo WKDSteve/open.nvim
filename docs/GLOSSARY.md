@@ -51,7 +51,6 @@ more. How to use the commands is in [commands.md](commands.md).
 | Term | Meaning here | More |
 | --- | --- | --- |
 | **WSL** | Windows Subsystem for Linux, detected as its own platform; where needed, paths are converted to Windows paths. | [HANDLERS.md](FEATURES/HANDLERS.md) |
-| **wslview** | Optional tool that hands URLs from WSL to the Windows browser intact. | [installation.md](installation.md#requirements) |
 | **lib.nvim** | Shared base of the plugins of this family: command layer, notifications, file writes, progress. | [lib.nvim](https://github.com/WKDSteve/lib.nvim) |
 | **ui.nvim** | Optional here: its `ui.kit` draws the target picker (`picker.enabled`), and its context menu shows this plugin's entries. | [ui.nvim](https://github.com/WKDSteve/ui.nvim) |
 | **images.nvim** | Optional; `:Open image` draws the image in the terminal, without it the system viewer opens. | [images.nvim](https://github.com/WKDSteve/images.nvim) |

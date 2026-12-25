@@ -100,7 +100,7 @@ require("open").setup({
       all     = false,          -- everything; use `:Open viewer` instead
     },
     sort           = "none",      -- "none" | "file" | "kind" | "alpha"
-    output         = "picker",    -- "picker" | "table" | "clipboard" | "mdlinks" | "csv"
+    output         = "picker",    -- "picker" | "table" | "clipboard" | "mdlinks" | "csv" | "echo" | "file:<path>"
     mdlinks_output = "clipboard", -- sink for `out=mdlinks`
     open_file      = "split",     -- handler for a picked local file
   },
@@ -179,7 +179,7 @@ needs a plain `vim.keymap.set` — see
 | Key | Default | Meaning |
 |---|---|---|
 | `reveal` | `true` | Reveal a file (select it in its parent directory) instead of navigating into that directory. |
-| `command` | `nil` | Launcher override: a string (`"thunar"`) or an argv list (`{ "dolphin", "--select" }`). The resolved path is appended as the last argument and the built-in platform dispatch is skipped. |
+| `command` | `nil` | Launcher override: a string (`"thunar"`) or an argv list (`{ "dolphin", "--select" }`). The resolved path (with `reveal = false`, a file's parent directory) is appended as the last argument and the built-in platform dispatch is skipped. |
 
 ```lua
 require("open").setup({
@@ -243,10 +243,11 @@ require("open").setup({
 
 When `enabled = true` and `:Open` (or `open.open()`) is called with **no
 explicit target** and the current context has more than one meaningful
-handler (see below), a `vim.ui.select` prompt lets you choose instead of
+handler (see below), a selection prompt lets you choose instead of
 open.nvim silently picking one. Any `vim.ui.select` override —
-telescope-ui-select, fzf-lua, dressing.nvim — is used automatically; the
-built-in `vim.ui.select` otherwise.
+telescope-ui-select, fzf-lua, dressing.nvim — is used automatically.
+Without one, ui.nvim's `ui.kit` chooser is used when ui.nvim is installed,
+else the built-in `vim.ui.select`.
 
 Candidates by context:
 

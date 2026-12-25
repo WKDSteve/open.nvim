@@ -8,10 +8,11 @@ than belonging to any one of them.
 `:Open` with no explicit target figures out what you mean from where your
 cursor is. In a tree buffer (netrw, Neo-tree, nvim-tree, oil, the own tree of
 filetree.nvim: every explorer registered at `lib.nvim.explorer`) it takes the
-node under the cursor; otherwise it looks at `<cfile>`, `<cWORD>`, a visual selection,
-and the buffer path, in that priority order, and decides between the
-configured file-manager handler and the configured browser handler based on
-whether the candidate text looks like a URL.
+node under the cursor; otherwise it checks the first of `<cfile>`, `<cWORD>`
+and the buffer path that is not empty, and picks the configured browser
+handler when that text looks like a URL, else the configured file-manager
+handler. What that handler then receives depends on the handler: see
+[`docs/WORKFLOW.md`](../WORKFLOW.md#what-bare-open-actually-resolves-to).
 
 - **Module:** `open/context.lua` (`gather`, `resolve`, `default_target`),
   `open/init.lua` (`M.open`)
@@ -48,8 +49,7 @@ across separate `:Open` invocations.
 `setup({ debug = true })` logs every context-gather and dispatch step to
 `:messages` — the raw signals `M.gather()` collected, and what `M.resolve()`
 decided to open (or why it resolved to nothing) for the given scope/target.
-Off by default; adds no overhead to `:messages` when disabled since the
-logging call is gated by `M.is_debug()` before formatting the message.
+Off by default.
 
 - **Module:** `open/context.lua` (`debug_log`), `open/config/init.lua`
   (`M.is_debug`)
@@ -89,7 +89,7 @@ silently).
 `setup()` accepts an optional `keymaps` table registering a normal-mode
 keymap for a fixed `:Open [target]` invocation. No default keymaps are
 registered; an unrecognized key warns, names the accepted keys, and registers
-nothing.
+nothing for it.
 
 **The accepted keys come from the handler registry, not a list in
 `keymaps.lua`** (changed 2026-08-24, closing the flag/option audit's entry

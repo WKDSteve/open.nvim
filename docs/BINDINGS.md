@@ -26,10 +26,10 @@ with `<Tab>` completion, defined in
 | `:MDLinksView [scope] [options]` | Shallow wrapper pinning `kind=mdlinks`; name from `viewer.commands.mdlinks` |
 
 `:Open` tab-completion:
-- 1st arg (`target`) → all registered handler keys (see `:Open` in the
-  [commands.md](commands.md)).
-- 2nd arg (`scope`) → `%`, `cfile`, `path=<file completion>`, all named scope
-  keywords, then general file completion.
+- 1st arg (`target`) → `viewer` and all registered handler keys (see `:Open`
+  in [commands.md](commands.md)).
+- 2nd arg (`scope`) → `%`, `cfile`, `cwd`, `git`, `path=<file completion>`,
+  all named scope keywords, then general file completion.
 
 `:Open viewer` tab-completion:
 - 1st arg → kinds (`all`, `urls`, `mdlinks`, `files`, `paths`) **and** scopes
@@ -75,7 +75,8 @@ works for every registered handler — `split`, `vsplit`, `tab`, `terminal`,
 `open_filemanager`.
 
 Registered in [lua/open/bindings/keymaps.lua](../lua/open/bindings/keymaps.lua).
-An unrecognized key warns, names the accepted ones, and registers nothing. A
+An unrecognized key warns, names the accepted ones, and registers nothing for
+it. A
 handler you switched off via `opts.handlers` is rejected the same way, rather
 than being mapped to a command that would fail when pressed. You can still
 map `:Open` (or any other invocation) yourself instead:
@@ -98,7 +99,9 @@ picker result, or a tree plugin's `<CR>` alike — `BufReadCmd` is Neovim's
 own read hook, not something any one caller opts into. A read without a
 window (`:vimgrep`, `bufload()`) gets the file as text and opens nothing.
 `WinNew` (same group) tells a split made for a document, which is closed
-again, from a window that was there, which stays.
+again, from a window that was there, which stays. When `setup()` runs before
+Neovim's zipPlugin is loaded, a one-time `SourcePost` autocmd waits for it, to
+take the configured extensions from it.
 
 Set `office_open.enabled = false`, or `office_open.extensions = {}`, to
 disable it. See [docs/configuration.md](configuration.md#office_open).

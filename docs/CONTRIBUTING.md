@@ -89,8 +89,9 @@ Linux, macOS, native Windows and WSL — most of the bugs live exactly there.
 
 Named scopes — the shortcuts for config files you open often — live in one
 table and are documented in [`keywords.md`](keywords.md). Add both, or the
-completion and the documentation drift apart. A keyword whose target does not
-exist on a machine resolves to nothing and says so; it is not an error.
+completion and the documentation drift apart. A keyword whose file does not
+exist on a machine still resolves to its path; the handler then says what it
+does with a missing file.
 
 ## Tests
 

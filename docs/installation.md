@@ -23,12 +23,8 @@ Optional, each degrading to nothing when absent:
 | [ui.nvim](https://github.com/WKDSteve/ui.nvim) | Backs the handler-choice picker (`opts.picker.enabled = true`) and the `open.integrations.menu` context-menu entries |
 
 No external tool is declared in [install.json](install.json), which is read by lib.nvim's
-[deps module](https://github.com/WKDSteve/lib.nvim/blob/main/lua/lib/nvim/deps/README.md).
-A popup says what is missing the first time `setup()` runs after installing;
-`:Lib deps show open.nvim` repeats it, `:Lib deps install open.nvim` offers to
-install it and asks first. Turn the popup off with
-`vim.g.lib_nvim_deps_disable_first_run = true`, or for this plugin only with
-`vim.g.lib_nvim_deps_disabled_plugins = { "open.nvim" }`.
+[deps module](https://github.com/WKDSteve/lib.nvim/blob/main/lua/lib/nvim/deps/README.md),
+so there is nothing to install and no first-run popup.
 
 See `:checkhealth open`, documented in [health-check.md](health-check.md), for
 which platform tools resolved.

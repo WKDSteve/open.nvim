@@ -54,7 +54,7 @@ starship, which does not read it); `nvim_init` is `stdpath("config")`.
 | Keyword | Path |
 |---|---|
 | `gitconfig` | `~/.gitconfig` |
-| `gitignore_global` | `core.excludesFile` from git config, or `~/.gitignore_global` |
+| `gitignore_global` | `core.excludesFile` from git config, else the first of `~/.config/git/ignore`, `~/.gitignore_global`, `~/.gitignore` |
 | `gitmessage` | `commit.template` from git config, or `~/.gitmessage` |
 
 ## SSH
