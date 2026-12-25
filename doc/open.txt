@@ -29,6 +29,7 @@ CONTENTS                                                        *open-contents*
  10. Integrations ................. |open-integrations|
      10.1 urlview.nvim ............ |open-integrations-urlview|
      10.2 telescope.nvim .......... |open-integrations-telescope|
+     10.3 Context menu ............ |open-integrations-menu|
  11. Health check ................. |open-health|
  12. Architecture ................. |open-architecture|
 
@@ -799,6 +800,22 @@ The same picker from Lua: >lua
 
   Returns `{ exports = { open = picker } }`, the table that
   `telescope._extensions.open` registers for `:Telescope open`.
+
+------------------------------------------------------------------------------
+10.3 Context menu                                     *open-integrations-menu*
+
+`open.integrations.menu` provides context-aware entries ("Open", "Open in
+Browser", "Reveal in File Manager", "Open in Terminal", "List Links Here") in
+the context-menu entry shape, built with ui.nvim's `ui.contextmenu`. ui.nvim's
+right-click menu shows them as an "Open" fly-out; other hosts can use them
+directly. Without ui.nvim, or with `menu.enable = false`, there are no
+entries. >lua
+
+  require("open.integrations.menu").items()     -- list of entries
+  require("open.integrations.menu").submenu()   -- one nested "Open" entry
+<
+`require("open.integrations.menu").enabled()` is false when `menu.enable` or
+`integrations.ui_menu` is off; see |open-config|.
 
 ==============================================================================
 11. HEALTH CHECK                                               *open-health*
