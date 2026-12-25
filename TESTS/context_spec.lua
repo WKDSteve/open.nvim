@@ -394,6 +394,15 @@ return function(H)
     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "x", false)
   end
 
+  -- gather(): an empty line has no name under the cursor, which is not an error -----
+  do
+    H.scratch({ "" })
+    local ok, signals = pcall(context.gather)
+    H.ok(ok, "gather() on an empty line does not raise: " .. tostring(signals))
+    H.falsy(ok and signals.cfile, "no cfile on an empty line")
+    H.falsy(ok and signals.cword, "no cword on an empty line")
+  end
+
   -- with_cache(): the cache is cleared even when the wrapped fn errors -------
   do
     H.scratch({ "x" })
