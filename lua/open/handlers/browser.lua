@@ -64,7 +64,9 @@ end
 ---@param linux_candidates string[]
 ---@param mac_app          string
 ---@param win_token        string
----@return string[]|nil, string|nil
+---@return string[]|nil cmd
+---@return string|nil err
+---@return boolean|nil unsure  the browser was not found: what `start` makes of its name is up to the system
 local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token)
   if plat.is_win then
     -- Launch the resolved exe directly: the URL stays one argv element, with
@@ -73,11 +75,11 @@ local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token
     -- shielded by util.cmd_escape_unquoted).
     local exe = util.find_windows_browser(win_token)
     if exe then return { exe, url }, nil end
-    return { "cmd.exe", "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil
+    return { "cmd.exe", "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil, true
   elseif plat.is_wsl then
     local exec = util.find_exec(linux_candidates)
     if exec then return { exec, url }, nil end
-    return { "cmd.exe", "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil
+    return { "cmd.exe", "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil, true
   elseif plat.is_mac then
     return { "open", "-a", mac_app, url }, nil
   else
@@ -87,6 +89,17 @@ local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token
     end
     return { exec, url }, nil
   end
+end
+
+---Call `open`, after the questions about a `file:` address. A search and a file the user has are not asked about.
+---@internal
+---@param ctx OpenNvim.Context
+---@param open fun(): boolean
+---@param computer_only boolean
+---@return boolean|nil
+local function ask_address(ctx, open, computer_only)
+  if not ctx.is_url then return open() end
+  return util.ask(ctx, open, computer_only)
 end
 
 ---Build a handler for one named browser.
@@ -105,18 +118,20 @@ local function make_named_handler(key, desc, linux_candidates, mac_app, win_toke
       local url = to_url(ctx)
       if not url then return false end
       local plat = platform.get()
-      local cmd, err = named_browser_cmd(url, plat, linux_candidates, mac_app, win_token)
+      local cmd, err, unsure = named_browser_cmd(url, plat, linux_candidates, mac_app, win_token)
       if not cmd then
         notify.error("[" .. key .. "] " .. (err or "unknown error"))
         return false
       end
-      local ok, run_err = util.run_detached(cmd, key)
-      if ok then
-        notify.info("[" .. key .. "] " .. url)
-      else
-        notify.error(run_err or ("[" .. key .. "] could not launch the browser"))
-      end
-      return ok
+      return ask_address(ctx, function()
+        local ok, run_err = util.run_detached(cmd, key)
+        if ok then
+          notify.info("[" .. key .. "] " .. url)
+        else
+          notify.error(run_err or ("[" .. key .. "] could not launch the browser"))
+        end
+        return ok
+      end, not unsure)
     end,
   }
 end
@@ -130,13 +145,8 @@ function M.register_all(register_fn)
     run = function(ctx)
       local url = to_url(ctx)
       if not url then return false end
-      local refused = ctx.is_url and util.refused_link(url)
-      if refused then
-        notify.warn(refused)
-        return false
-      end
       -- a file goes to the system's handler too, not to a program that is sure to be a browser
-      return util.ask_program(ctx, function()
+      return util.ask(ctx, function()
         local plat = platform.get()
         local cmd = default_browser_cmd(url, plat)
         local ok, err = util.run_detached(cmd, "browser")
@@ -214,13 +224,15 @@ function M.register_all(register_fn)
       end
       local url = to_url(ctx)
       if not url then return false end
-      local ok, err = util.run_detached({ "open", "-a", "Safari", url }, "safari")
-      if ok then
-        notify.info(url)
-      else
-        notify.error(err or "could not launch Safari")
-      end
-      return ok
+      return ask_address(ctx, function()
+        local ok, err = util.run_detached({ "open", "-a", "Safari", url }, "safari")
+        if ok then
+          notify.info(url)
+        else
+          notify.error(err or "could not launch Safari")
+        end
+        return ok
+      end, true)
     end,
   })
 end

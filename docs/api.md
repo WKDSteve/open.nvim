@@ -15,6 +15,9 @@ open.open("browser", "cfile")         -- open <cfile> in browser
 open.open("split", "path=/tmp/x")     -- open explicit path in split
 open.open("split", "nvim_init")       -- open Neovim init.lua in a split
 open.open("tab",   "pwsh_profile")    -- open PowerShell profile in a tab
+
+-- The user has said yes to the computer this address names: not asked again
+open.open("browser", address, { host_asked = true })
 ```
 
 ## Link listing

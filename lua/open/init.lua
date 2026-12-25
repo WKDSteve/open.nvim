@@ -40,12 +40,13 @@ local HANDLER_MODULES = {
 ---Open a target programmatically.
 ---@param target string|nil  Handler key; nil → context-aware default.
 ---@param scope  string|nil  Scope token: "%", "cfile", "path=…", or literal.
+---@param opts   { host_asked?: boolean }|nil  `host_asked`: the user has said yes to the computer that `scope` names.
 ---@return boolean|nil ok   true/false once a handler ran synchronously;
 ---                         nil when the opt-in picker deferred the choice
 ---                         (dispatch then happens later, inside its own
 ---                         on_select callback).
 ---@return string|nil err
-function M.open(target, scope)
+function M.open(target, scope, opts)
   local context = require("open.context")
   local registry = require("open.registry")
 
@@ -58,7 +59,7 @@ function M.open(target, scope)
     if not target and cfg.picker and cfg.picker.enabled then
       local candidates = context.candidate_targets(signals)
       if #candidates > 1 then
-        require("open.picker").select(candidates, scope, signals)
+        require("open.picker").select(candidates, scope, signals, opts)
         return
       end
     end
@@ -72,6 +73,7 @@ function M.open(target, scope)
       return
     end
 
+    ctx.host_asked = opts and opts.host_asked
     ok, err = registry.dispatch(t, ctx)
   end)
 

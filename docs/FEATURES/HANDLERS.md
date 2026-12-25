@@ -11,9 +11,13 @@ extension/scheme-based dispatch, so a PDF opens in your PDF viewer and a
 translation) lives in `lib.nvim.cross.open_default`, shared rather than
 duplicated in this plugin.
 
-A `file:` link in the text of a buffer that names a program, or a file on another
-computer, is reported and not opened (`lib.nvim.fs.open.is_program`). The
-`browser` and `image` handlers do the same.
+A `file:` address on another computer is asked about first, with the name of the
+computer, and one the system would run instead of showing is asked about, too.
+Both questions start on "No". The `browser` and `image` handlers do the same. A
+named browser (`firefox`, …) only asks about the computer, because it shows a
+file and runs none; when it is not found and `start` gets the address, both are
+asked. Nothing is opened where nobody can be asked, or with a lib.nvim that is
+too old to ask.
 
 A path in the text (under the cursor, or selected) that leads to a file the system
 would run is asked about first by these handlers: the question shows the full path

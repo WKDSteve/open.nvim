@@ -18,11 +18,11 @@ local notify = require("lib.nvim.notify").create("[open.image]")
 
 local M = {}
 
----Shared run() body for the "image" handler key.
+---Draw it, or give it to the system application.
 ---@internal
 ---@param ctx OpenNvim.Context
 ---@return boolean|nil
-local function run(ctx)
+local function show(ctx)
   local ok, images = pcall(require, "images")
   if ok and type(images.show) == "function" then
     local called, shown = pcall(images.show, ctx.path or ctx.text)
@@ -41,17 +41,23 @@ local function run(ctx)
     return false
   end
 
-  local refused = not ctx.path and require("open.util").refused_link(ctx.text)
-  if refused then
-    notify.warn(refused)
-    return false
-  end
-
-  return require("open.util").ask_program(ctx, function()
+  return require("open.util").ask(ctx, function()
     local opened, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
     if not opened then notify.error(err or ("Cannot determine how to open: " .. ctx.text)) end
     return opened
   end)
+end
+
+---Shared run() body for the "image" handler key.
+---@internal
+---@param ctx OpenNvim.Context
+---@return boolean|nil
+local function run(ctx)
+  if ctx.path then return show(ctx) end
+  -- drawing reads the file, so the computer is asked about before that; a program only matters to the system
+  return require("open.util").ask(ctx, function()
+    return show(vim.tbl_extend("force", ctx, { host_asked = true }))
+  end, true)
 end
 
 ---@param register_fn fun(h: OpenNvim.Handler): boolean
