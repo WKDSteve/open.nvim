@@ -161,6 +161,6 @@ open.open("split", "cfile")      -- split on <cfile>
 -- route picked URLs through open.nvim's browser handler
 require("open.integrations.urlview").setup()
 
--- telescope.nvim (opt-in): pick a handler, previewing what it would open
+-- telescope.nvim (opt-in): pick a handler, previewing what it would open (also `:Telescope open`)
 require("open.integrations.telescope").picker()
 ```

@@ -56,14 +56,19 @@ open for the current context, and dispatches whichever one you pick — the
 same effect as `:Open <key>`, but browsable and previewable first. Not
 loaded by `open.setup()`.
 
+```vim
+:Telescope open
+```
+
 ```lua
 require("open.integrations.telescope").picker()
 ```
 
-`extension()` returns `{ exports = { open = picker } }`, the shape of a
-telescope extension module. open.nvim ships no `telescope._extensions.open`
-module, so `:Telescope open` exists only if your own configuration provides
-one that returns this table.
+`:Telescope open` needs no configuration of its own: open.nvim ships
+`telescope._extensions.open`, which telescope loads on first use (or with
+`require("telescope").load_extension("open")`). With a lazy-loading plugin
+manager open.nvim has to be on the runtimepath by then. `extension()` returns
+the table that module registers, `{ exports = { open = picker } }`.
 
 Each row shows the handler's key and description; the previewer shows what
 that handler would actually open (path or URL) for the buffer you called it

@@ -100,12 +100,8 @@ function M.picker(opts)
   end)
 end
 
----Extension table for `telescope.register_extension()`, so the picker can
+---Extension table that `telescope._extensions.open` registers, so the picker can
 ---also be invoked as `:Telescope open`.
----
----   require("telescope").register_extension(
----     require("open.integrations.telescope").extension()
----   )
 ---
 ---@return table
 function M.extension()
