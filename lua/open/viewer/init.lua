@@ -22,7 +22,9 @@
 ---@see open.viewer.scan
 ---@see lib.nvim.harvest
 
+local entry_key = require("lib.nvim.fs.entry_key")
 local notify = require("lib.nvim.notify").create("[open.viewer]")
+local same_path = require("lib.nvim.fs.same_path")
 
 local M = {}
 
@@ -208,13 +210,24 @@ function M.where(lk)
   return ("buf:%d"):format(lk.lnum)
 end
 
+---@internal
+---@param path string
+---@param folder string
+---@return string|nil rest  `path` from `folder` on, nil when it is not below it
+local function below(path, folder)
+  if path:sub(#folder + 1, #folder + 1) == "/" and same_path(path:sub(1, #folder), folder) then
+    return path:sub(#folder + 2)
+  end
+end
+
 --- Display form of a target: a local path under the cwd is shown relative to
 --- it, because an absolute path repeats the same 40-character prefix on every
 --- row and pushes the part that actually differs off the right edge.
 ---
---- The cwd is a resolved path, a target written in the text may lead there
---- through a link: its folder is resolved, too, once per folder of the list
---- and never one on another computer.
+--- A target written in the text may lead below the cwd through a link, and on
+--- Windows so does the cwd itself. So where the two as written do not fit, the
+--- folder of the target is resolved, too, and then the cwd: each folder once per
+--- list and never one on another computer.
 ---@param lk OpenNvim.Viewer.Link
 ---@param folders table<string, string>|nil  the folders resolved so far
 ---@return string
@@ -222,17 +235,15 @@ function M.display_target(lk, folders)
   if lk.is_url then return lk.target end
   local cwd = vim.fs.normalize(vim.fn.getcwd(), { expand_env = false })
   local t = vim.fs.normalize(lk.target, { expand_env = false })
-  if t:sub(1, #cwd + 1) == cwd .. "/" then return t:sub(#cwd + 2) end
+  if below(t, cwd) then return below(t, cwd) end
+  if lk.unchecked then return t end
 
-  local folder, name = t:match("^(.+)/([^/]+)$")
-  local absolute = folder and (folder:find("^/[^/]") or folder:find("^%a:/"))
-  if absolute and not lk.unchecked then
-    folders = folders or {}
-    if not folders[folder] then folders[folder] = vim.uv.fs_realpath(folder) or folder end
-    local real = vim.fs.normalize(folders[folder], { expand_env = false }) .. "/" .. name
-    if real:sub(1, #cwd + 1) == cwd .. "/" then return real:sub(#cwd + 2) end
-  end
-  return t
+  folders = folders or {}
+  local real = entry_key(t, folders)
+  local short = below(real, cwd)
+  if short then return short end
+  -- the "." is for the cwd itself: of a path, only the folder it is in is resolved
+  return below(real, entry_key(cwd .. "/.", folders)) or t
 end
 
 --- Build aligned, width-aware picker labels for `links`.
