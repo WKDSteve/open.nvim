@@ -80,6 +80,28 @@ end
 -- Dispatch
 -- ---------------------------------------------------------------------------
 
+---The module that would register `target` but is not listed in `opts.handlers`, if any.
+---The module is asked for its keys with a recorder: nothing gets registered.
+---@param target string
+---@return string|nil module_key
+local function switched_off_module(target)
+  local enabled = require("open.config").get().handlers
+  for module_key, mod_path in pairs(require("open").HANDLER_MODULES) do
+    if not vim.list_contains(enabled, module_key) then
+      local found = false
+      local ok, mod = pcall(require, mod_path)
+      if ok and type(mod) == "table" and type(mod.register_all) == "function" then
+        pcall(mod.register_all, function(h)
+          if h.key == target then found = true end
+          return true
+        end)
+      end
+      if found then return module_key end
+    end
+  end
+  return nil
+end
+
 ---Look up and invoke the handler registered for `target`.
 ---@param target string
 ---@param ctx    OpenNvim.Context
@@ -101,11 +123,18 @@ function M.dispatch(target, ctx)
 
   local handler = M.get(target)
   if not handler then
-    local err = string.format(
-      "Unknown target: '%s'  (available: %s)",
-      target,
-      table.concat(M.list_keys(), ", ")
-    )
+    local off = switched_off_module(target)
+    local err = off
+        and string.format(
+          "Handler '%s' is switched off: opts.handlers does not list '%s'",
+          target,
+          off
+        )
+      or string.format(
+        "Unknown target: '%s'  (available: %s)",
+        target,
+        table.concat(M.list_keys(), ", ")
+      )
     notify.error(err)
     return false, err
   end
