@@ -43,6 +43,7 @@ stubbing either dependency away.
 | `viewer_linked_folder_spec.lua` | the list shows a target relative to the cwd, also when a link leads to its folder |
 | `viewer_scan_spec.lua` | `open.viewer.scan`: link extraction — bare URLs, markdown links, code-fence skipping, path resolution, anchors |
 | `viewer_spec.lua` | `open.viewer`: collect/filter/sort/labels/rows/as_markdown/open(), end to end against real buffers and temp files |
+| `viewer_linked_cwd_spec.lua` | `open.viewer`: a file below the working directory is listed relative to it when either of the two is written through a link to a folder; a share is not looked at |
 | `usrcmds_spec.lua` | `open.bindings.usrcmds`: `:Open [target] [scope]` grammar, the `:Open viewer` kind/scope disambiguation, `:UrlView`/`:MDLinksView` wrappers, and the "viewer" reserved-key guard |
 | `usrcmds_help_spec.lua` | every flag and `key=value` of `:Open viewer`, `:UrlView`, `:MDLinksView` (and the opt-in all-links wrapper) has a line in lib.nvim's option float, and so does every positional argument (the `OPEN_TARGET`/`OPEN_SCOPE`/`VIEWER_KIND`/`VIEWER_SCOPE` type texts): `composer.help.undocumented(<verb>, { args = true })` is empty |
 | `features_spec.lua` | roadmap features layered on after the initial suite: `custom_handlers`, the terminal handler, keymap registration, brave/opera handlers, `filemanager.reveal`, debug mode, the picker feature end to end, the telescope integration's no-telescope guard, the context cache, `git`/`cwd` scopes, a keyword resolver returning nil, and `office_open`'s `BufReadCmd` redirect |
