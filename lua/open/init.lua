@@ -33,6 +33,10 @@ local HANDLER_MODULES = {
   image = "open.handlers.image",
 }
 
+--- Read by `open.registry` to name a handler whose module is switched off.
+---@internal
+M.HANDLER_MODULES = HANDLER_MODULES
+
 -- ---------------------------------------------------------------------------
 -- Public Lua API
 -- ---------------------------------------------------------------------------

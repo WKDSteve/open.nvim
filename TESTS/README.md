@@ -41,7 +41,7 @@ stubbing either dependency away.
 | `harvest_scope_spec.lua` | `lib.nvim.harvest.scope` resolution (buffer/range/path scopes, ignore list, binary/oversized skip, CRLF normalization) |
 | `harvest_render_spec.lua` | `lib.nvim.harvest.render` output shapes (markdown table, csv, lines) |
 | `viewer_linked_folder_spec.lua` | the list shows a target relative to the cwd, also when a link leads to its folder |
-| `disabled_handlers_spec.lua` | a handler switched off via `handlers` is offered neither by the picker nor in the context menu |
+| `disabled_handlers_spec.lua` | a handler switched off via `handlers` is offered neither by the picker nor in the context menu; asking for it by name says that it is switched off |
 | `viewer_scan_spec.lua` | `open.viewer.scan`: link extraction — bare URLs, markdown links, code-fence skipping, path resolution, anchors |
 | `viewer_spec.lua` | `open.viewer`: collect/filter/sort/labels/rows/as_markdown/open(), end to end against real buffers and temp files |
 | `viewer_linked_cwd_spec.lua` | `open.viewer`: a file below the working directory is listed relative to it when either of the two is written through a link to a folder; a share is not looked at |

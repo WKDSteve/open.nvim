@@ -3,7 +3,7 @@
 ---@diagnostic disable: need-check-nil, duplicate-set-field
 -- TESTS/disabled_handlers_spec.lua -- a handler switched off via `opts.handlers`
 -- is offered nowhere: not to the picker, not in the context menu. Choosing one
--- could only end in "Unknown target".
+-- could only end in an error, which says that it is switched off.
 
 return function(H)
   -- open.bindings.keymaps keeps the registry it was loaded with: load it before the registry is replaced.
@@ -60,6 +60,27 @@ return function(H)
         "notepad",
         "notepad stays reachable when the default browser is off"
       )
+
+      -- asking for one by name says that it is switched off --------------------
+      setup({ "browser" })
+      local registry = require("open.registry")
+      local function dispatch_error(target)
+        local done, err = registry.dispatch(target, { text = "x", is_url = false, is_path = false })
+        H.eq(done, false, target .. " is not run")
+        return err
+      end
+      for target, module_key in pairs({ filemanager = "filemanager", vsplit = "nvim_internal" }) do
+        local err = dispatch_error(target)
+        H.contains(err, "switched off", target .. " is named as switched off")
+        H.contains(err, "'" .. module_key .. "'", "with the module to list")
+        H.falsy(err:find("Unknown target", 1, true), target .. " is not called unknown")
+      end
+      H.contains(
+        dispatch_error("nonsense"),
+        "Unknown target: 'nonsense'",
+        "a wrong name stays unknown"
+      )
+      H.eq(registry.get("vsplit"), nil, "asking did not register it")
 
       -- both no-target entry points ------------------------------------------
       setup({ "notepad" })
