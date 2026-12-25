@@ -349,8 +349,8 @@ The second argument controls what text is passed to the handler.
                   Other targets:
                     visual selection → cWORD → buffer path
   A URL in quotes, brackets or a markdown link under the cursor is taken out of
-  its wrapping (not for notepad). The visual selection is the one of the running
-  Visual mode, several lines joined with a newline.
+  its wrapping (not for notepad/editor). The visual selection is the one of
+  the running Visual mode, several lines joined with a newline.
 
 Examples using keywords: >
 
@@ -370,13 +370,20 @@ default ~
   The OS picks the app based on the file extension or URL scheme:
   `.pdf` → PDF viewer, `.docx` → Word, `https://` → default browser, etc.
   Windows:   the shell's handler, `rundll32 url.dll,FileProtocolHandler`
-             (dispatch of lib.nvim's `cross.open_default`)
+             (dispatch of lib.nvim's `cross.open_default`; with
+             `NVIM_MACHINE_ROLE=workstation` a file path goes to
+             `explorer.exe` instead)
   WSL:       converts path via `wslpath`, then same as Windows;
              falls back to `xdg-open` for Linux-only paths
   macOS:     `open <path>`
   Linux:     `xdg-open <path>` (requires xdg-utils)
   A path that is not on disk is reported and nothing is started (also for the
   `image` fallback); a URI of any scheme goes through.
+  A `file:` address of a program or of another computer is asked about first,
+  and so is a program file that the text under the cursor or the selection
+  names; the question starts on "No". Nothing is opened when nobody can be
+  asked. A file you name yourself (`path=`, `%`) or one from a tree is opened
+  without a question.
 
 browser ~
   Open a URL in the system default browser.
@@ -384,14 +391,19 @@ browser ~
   that is not on disk (`%` in an unsaved buffer): that is a warning.
   Local file paths are wrapped in a `file://` scheme.
   A `file://` link to a program (`.exe`, `.bat`, `.lnk`, `.js`, …) or to
-  another computer is asked about first; the question starts on "No". It is
-  not opened when nobody can be asked.
+  another computer is asked about first, and so is a program file that the
+  text under the cursor or the selection names; the question starts on "No".
+  It is not opened when nobody can be asked.
   Windows and WSL: `rundll32 url.dll,FileProtocolHandler <url>` (WSL without
   rundll32.exe: `cmd.exe /C start`). macOS: `open`. Linux: `xdg-open`.
 
 chrome | chromium | firefox | edge | brave | opera | safari ~
   Same as `browser` but launch a specific named browser.
   `safari` only works on macOS.
+  A named browser shows a file and runs none, so it asks only about a
+  `file://` link to another computer. On Windows and WSL, when the browser is
+  not found and `cmd.exe /C start` gets the address, programs are asked about
+  as well.
 
 filemanager ~
   Open a path in the system file manager. A path that is not on disk is
@@ -418,7 +430,8 @@ filemanager ~
 
 image ~
   Draw the image inside the terminal through images.nvim. Without images.nvim,
-  or when it cannot show the file, the system default application opens it.
+  or when it cannot show the file, the system default application opens it,
+  with the same questions as `default`.
 
 notepad | editor ~
   Write the context text to a temporary `.txt` file and open it in the
@@ -440,7 +453,9 @@ terminal ~
   Open a terminal split in the target's directory.
   URL contexts are rejected. A file target resolves to its parent directory;
   a directory target is used as-is.
-    :Open terminal          terminal in the current buffer's directory
+    :Open terminal          like `filemanager`: the tree node, else <cfile>
+                            when it exists on disk, else the current buffer
+    :Open terminal %        terminal in the current buffer's directory
     :Open terminal cfile    terminal in <cfile>'s parent directory
 
 ==============================================================================
@@ -619,15 +634,16 @@ because `cwd` does not name a kind.
   (a range)       `:'<,'>UrlView` or `:10,20UrlView` scans only those lines
 
 Directory scans skip the conventional junk (.git, node_modules, ...) via
-lib.nvim's shared ignore list, and skip binary and oversized files.
+lib.nvim's shared ignore list, skip binary files and files over 1 MiB, and
+read at most 2000 files.
 
 ------------------------------------------------------------------------------
 8.3 Options                                             *open-viewer-options*
 
   sort={how}      Ordering: none (default) | file | kind | alpha
   out={where}     Output sink; see |open-viewer-outputs|
-  match={pat}     Only scan files whose basename matches this Lua pattern,
-                  e.g. `match=%.md$`
+  match={pat}     In a directory scan, only read files whose basename matches
+                  this Lua pattern, e.g. `match=%.md$`
   --paths         Also report filesystem paths, not just URLs. Only paths
                   that exist on disk are reported; one on another computer
                   than the file, the buffer and the cwd is not looked up.
@@ -748,9 +764,9 @@ lazy.nvim: >lua
 
   Registers the "open_in_browser" action with `urlview.actions`, then calls
   `urlview.setup(opts)` with `default_action = "open_in_browser"` (and
-  `default_picker` set to telescope/fzf-lua if available) unless already
-  set in `opts`. Pass `false` instead of a table to only register the
-  action without calling `urlview.setup()` yourself.
+  `default_picker` set to telescope/fzf-lua if one of them is already loaded)
+  unless already set in `opts`. Pass `false` instead of a table to only
+  register the action without calling `urlview.setup()` yourself.
 
 ------------------------------------------------------------------------------
 10.2 telescope.nvim                                *open-integrations-telescope*
