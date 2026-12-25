@@ -78,8 +78,8 @@ makes `urls` include `[text](https://…)`.
 
 The scope/render/sink primitives underneath are
 [`lib.nvim.harvest`](https://github.com/WKDSteve/lib.nvim/blob/main/lua/lib/nvim/harvest/README.md)
-and are reusable outside open.nvim. The picker is
-[`ui.kit.chooser`](https://github.com/WKDSteve/ui.nvim).
+and are reusable outside open.nvim. The picker is lib.nvim's float chooser
+([`lib.nvim.ui.kit`](https://github.com/WKDSteve/lib.nvim)).
 
 See [docs/commands.md](commands.md) for the full list of handlers and scope
 tokens, and [docs/configuration.md](configuration.md) for `setup()` options.

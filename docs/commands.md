@@ -26,6 +26,7 @@ Two command families, both built via
 :Open firefox                  open in Mozilla Firefox
 :Open edge                     open in Microsoft Edge
 :Open brave                    open in Brave
+:Open chromium                 open in Chromium
 :Open opera                    open in Opera
 :Open safari                   open in Safari (macOS only)
 :Open notepad                  copy text to a temp file and open in GUI editor
@@ -34,6 +35,7 @@ Two command families, both built via
 :Open vsplit                   open file in a vertical split
 :Open tab                      open file in a new tab
 :Open terminal                 open a terminal split in the target's directory
+:Open image                    draw an image in the terminal (images.nvim)
 ```
 
 ## Scope (2nd argument)
@@ -67,7 +69,7 @@ Examples:
 ## Tab completion
 
 ```
-:Open <Tab>                      all registered handler names
+:Open <Tab>                      viewer and all registered handler names
 :Open browser <Tab>              %  cfile  cwd  git  path=  <keywords>  <file completion>
 :Open split <Tab>                %  cfile  cwd  git  path=  <keywords>  <file completion>
 :Open filemanager path=<Tab>     file/directory completion after path=
@@ -145,8 +147,8 @@ positional arguments.
 
 ### The picker
 
-The results list is ui.nvim's
-[`ui.kit.chooser`](https://github.com/WKDSteve/ui.nvim), which means:
+The results list is lib.nvim's float chooser
+([`lib.nvim.ui.kit`](https://github.com/WKDSteve/lib.nvim)), which means:
 
 - the **whole current line** is highlighted (`CursorLine:KitSelection`)
 - the cursor moves **only up and down** — `j`/`k` and the arrow keys; `h`,

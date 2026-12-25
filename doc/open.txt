@@ -110,6 +110,15 @@ packer: >lua
     },
     debug            = false, -- true: log gather/resolve/dispatch steps to :messages
     picker           = { enabled = false }, -- true: show a picker on ambiguous no-target calls
+    menu             = { enable = true },   -- false: open.integrations.menu returns no entries
+    integrations     = { ui_menu = true },  -- false: ui.nvim's right-click menu shows no fly-out
+    viewer           = {                    -- see |:Open-viewer|
+      commands       = { urls = "UrlView", mdlinks = "MDLinksView", all = false },
+      sort           = "none",
+      output         = "picker",
+      mdlinks_output = "clipboard",
+      open_file      = "split",
+    },
   })
 <
 
@@ -166,8 +175,8 @@ packer: >lua
   (= `open_filemanager`).
 
   An unrecognized key warns, names the accepted keys, and registers
-  nothing. A handler switched off via `opts.handlers` is rejected the same
-  way. Example: >lua
+  nothing for it. A handler switched off via `opts.handlers` is rejected the
+  same way. Example: >lua
     require("open").setup({
       keymaps = {
         open_default  = "<leader>oo",
@@ -189,7 +198,8 @@ packer: >lua
               directory target.
     command   Launcher override: a string ("thunar") or an argv list
               ({ "dolphin", "--select" }). The resolved path is appended as
-              the last argument and the platform dispatch is skipped.
+              the last argument (with reveal = false, a file's parent
+              directory) and the platform dispatch is skipped.
               Default nil (detect per platform).
 
 `office_open`
@@ -198,7 +208,8 @@ packer: >lua
 
     enabled     true (default): install the BufReadCmd redirect.
     extensions  Bare extensions, no leading dot. Default:
-                {"doc", "docx", "xls", "xlsx", "ppt", "pptx"}
+                {"doc", "docx", "xls", "xlsx", "ppt", "pptx", "msg", "oft",
+                "odt", "ods", "odp"}
 
 `debug`
   Boolean (default false). When true, logs every `context.gather()`,
@@ -217,6 +228,14 @@ packer: >lua
 
   An explicit target always bypasses the picker.
 
+`menu`
+  `enable` (default true). When false, `open.integrations.menu` returns no
+  entries.
+
+`integrations`
+  `ui_menu` (default true). When false, ui.nvim's right-click menu does not
+  show the Open fly-out; `items()`/`submenu()` still work for other hosts.
+
 `viewer`
   Settings for |:Open-viewer|. Keys:
 
@@ -228,7 +247,7 @@ packer: >lua
     sort            Default ordering: "none" (default), "file", "kind",
                     "alpha".
     output          Default sink: "picker" (default), "table", "clipboard",
-                    "mdlinks", "csv".
+                    "mdlinks", "csv", "echo", "file:{path}".
     mdlinks_output  Sink for `out=mdlinks` (default "clipboard").
     open_file       Handler used when a picked entry is a local file
                     (default "split"). Any registered handler key works.
@@ -253,7 +272,7 @@ stays a new buffer, and a buffer of another plugin (`fugitive://…`,
 extension and are text. Only a file whose first 8 bytes are the OLE compound
 file signature (`D0 CF 11 E0 A1 B1 1A E1`, what Outlook writes) is
 redirected; any other is read into a normal buffer as `:edit` would. A file
-that does not exist or cannot be opened is redirected as before.
+that cannot be opened for this check is redirected.
 
 Unlike everything else in this plugin, this is NOT something you invoke:
 `BufReadCmd` is Neovim's own read hook, so it fires for `:e`, `gf`, a picker
@@ -294,7 +313,8 @@ Built via lib.nvim.bindings.usercmd.composer (single flat `path = {}` root route
 no subcommand tree), which is also what drives |open-completion|.
 
 With no arguments, `:Open` uses a context-aware heuristic:
-  - Current buffer is a tree (neo-tree / nvim-tree / netrw) → filemanager
+  - Current buffer is a tree (netrw, or any explorer registered at
+    `lib.nvim.explorer`: neo-tree, nvim-tree, oil, ...) → filemanager
   - cfile / cword looks like a URL → browser
   - Otherwise → filemanager
 
@@ -323,7 +343,8 @@ The second argument controls what text is passed to the handler.
   <keyword>     Named scope alias — see |open-keywords|.
   <anything>    Any other text is used verbatim as the resolved path/URL.
   (omitted)     Target-aware heuristic:
-                  PATH_TARGETS (filemanager/split/vsplit/tab):
+                  Tree buffer: the node under the cursor
+                  PATH_TARGETS (filemanager/split/vsplit/tab/terminal):
                     cfile→disk, fallback → buffer path
                   Other targets:
                     visual selection → cWORD → buffer path
@@ -348,7 +369,8 @@ default ~
   Open in the system default application — equivalent to a double-click.
   The OS picks the app based on the file extension or URL scheme:
   `.pdf` → PDF viewer, `.docx` → Word, `https://` → default browser, etc.
-  Windows:   `explorer.exe <path>`
+  Windows:   the shell's handler, `rundll32 url.dll,FileProtocolHandler`
+             (dispatch of lib.nvim's `cross.open_default`)
   WSL:       converts path via `wslpath`, then same as Windows;
              falls back to `xdg-open` for Linux-only paths
   macOS:     `open <path>`
@@ -361,9 +383,11 @@ browser ~
   Non-URL text is treated as a Google search query, except the name of a file
   that is not on disk (`%` in an unsaved buffer): that is a warning.
   Local file paths are wrapped in a `file://` scheme.
-  A `file://` link to a program (`.exe`, `.bat`, `.lnk`, `.js`, …) is reported
-  and not opened: the system would run it.
-  Windows and the WSL fallback: `rundll32 url.dll,FileProtocolHandler <url>`.
+  A `file://` link to a program (`.exe`, `.bat`, `.lnk`, `.js`, …) or to
+  another computer is asked about first; the question starts on "No". It is
+  not opened when nobody can be asked.
+  Windows and WSL: `rundll32 url.dll,FileProtocolHandler <url>` (WSL without
+  rundll32.exe: `cmd.exe /C start`). macOS: `open`. Linux: `xdg-open`.
 
 chrome | chromium | firefox | edge | brave | opera | safari ~
   Same as `browser` but launch a specific named browser.
@@ -391,6 +415,10 @@ filemanager ~
   Under a GUI Neovim (Neovide, nvim-qt) nvim.exe IS the foreground process
   and the same code worked, which is why this looked intermittent. See
   lib.nvim's `reveal_in_fm/README.md`.
+
+image ~
+  Draw the image inside the terminal through images.nvim. Without images.nvim,
+  or when it cannot show the file, the system default application opens it.
 
 notepad | editor ~
   Write the context text to a temporary `.txt` file and open it in the
@@ -512,7 +540,7 @@ To disable all built-in keywords: >lua
 
 `:Open` completes context-sensitively: >
 
-  :Open <Tab>                      all registered handler names
+  :Open <Tab>                      viewer and all registered handler names
   :Open browser <Tab>              %  cfile  cwd  git  path=  <keywords>  <files>
   :Open split zsh<Tab>             → zshrc  zprofile  (keyword prefix match)
   :Open filemanager path=<Tab>     file/directory completion after path=
@@ -601,7 +629,8 @@ lib.nvim's shared ignore list, and skip binary and oversized files.
   match={pat}     Only scan files whose basename matches this Lua pattern,
                   e.g. `match=%.md$`
   --paths         Also report filesystem paths, not just URLs. Only paths
-                  that exist on disk are reported.
+                  that exist on disk are reported; one on another computer
+                  than the file, the buffer and the cwd is not looked up.
   --anchors       Include bare in-document anchors, dropped by default
   --dupes         Keep duplicate targets (the default de-duplicates)
   --flat          Do not recurse into subdirectories
@@ -612,7 +641,8 @@ positional arguments.
 ------------------------------------------------------------------------------
 8.4 The picker                                           *open-viewer-picker*
 
-The results list is ui.nvim's `ui.kit.chooser`, which means:
+The results list is lib.nvim's float chooser (`lib.nvim.ui.kit`), which
+means:
 
   - the WHOLE current line is highlighted (CursorLine:KitSelection)
   - the cursor moves only up and down — j/k and the arrow keys; h, l, 0,
@@ -661,7 +691,7 @@ render as an invisible link. >
 After calling `setup()`, the following functions are available:
 
                                                            *open.open()*
-`require("open").open([target [, scope]])`
+`require("open").open([target [, scope [, opts]]])`
 
   Open programmatically with an optional explicit handler and scope.
   Behaves identically to the `:Open` command. Scope may be a keyword.
@@ -669,6 +699,8 @@ After calling `setup()`, the following functions are available:
   `target`  String handler key, or nil for the context-aware default.
   `scope`   Scope token: "%", "cfile", "cwd", "git", "path=<path>", keyword,
             or literal.
+  `opts`    `{ host_asked = true }`: the user already said yes to the computer
+            that `scope` names, so it is not asked again.
 
   Examples: >lua
     require("open").open()
@@ -738,14 +770,10 @@ and previewable first. Not loaded by `open.setup()`. >lua
                                        *open.integrations.telescope.extension()*
 `require("open.integrations.telescope").extension()`
 
-  Returns a table shaped for `telescope.register_extension()`: >lua
-    require("telescope").register_extension(
-      require("open.integrations.telescope").extension()
-    )
-
-    -- later, anywhere:
-    require("telescope").extensions.open.open()
-<
+  Returns `{ exports = { open = picker } }`, the shape of a telescope
+  extension module. open.nvim ships no `telescope._extensions.open` module,
+  so `:Telescope open` exists only if your own configuration provides one that
+  returns this table.
 
 ==============================================================================
 11. HEALTH CHECK                                               *open-health*
@@ -757,11 +785,16 @@ and previewable first. Not loaded by `open.setup()`. >lua
 Reports:
 
   core          Neovim version, vim.system availability.
-  lib.nvim      lib.nvim.notify and lib.nvim.bindings.usercmd.composer presence.
+  lib.nvim      lib.nvim.notify and lib.nvim.bindings.usercmd.composer
+                presence; a warning when lib.nvim is too old to tell another
+                computer's path or to ask about a `file:` address.
   platform      Detected OS (Windows / WSL / macOS / Linux).
   executables   Per-platform tool availability.
+  setup()       Unknown keys and values that did not fit their option.
   office_open   Auto-redirect status and configured extensions.
+  optional      images.nvim, urlview.nvim, telescope.nvim.
   handlers      All registered handlers with descriptions.
+  tools         The external tools declared in docs/install.json (none).
 
 ==============================================================================
 12. ARCHITECTURE                                        *open-architecture*
@@ -771,12 +804,13 @@ Reports:
     init.lua                setup() — config, handler loading, :Open command
     config/
       DEFAULTS.lua          default configuration values
-      init.lua              setup() merge + M.get() / M.is_debug()
+      init.lua              setup() validation + merge, M.get()/M.is_debug()
     registry.lua            handler register / get / list
     context.lua             gather() + resolve() — two-stage resolution;
                             with_cache() memoizes gather() per invocation
     platform.lua            OS detection, cached per session
-    util.lua                run_detached(), url_encode(), find_exec()
+    util.lua                run_detached(), url_encode(), find_exec(), ask()
+    foreign.lua             which paths may be looked at unasked
     keywords.lua            built-in named scope keyword table
     picker.lua              opt-in handler-choice picker (ui.kit)
     office_open.lua         BufReadCmd redirect for MS Office documents
@@ -788,7 +822,7 @@ Reports:
     handlers/
       default.lua           system default application (like a double-click)
       filemanager.lua       Explorer / Finder / xdg-open
-      browser.lua           browser + chrome/chromium/firefox/edge/safari
+      browser.lua           browser + named browsers
       notepad.lua           notepad/editor (temp-file → GUI editor)
       nvim_internal.lua     split / vsplit / tab
       terminal.lua          terminal split in the target's directory

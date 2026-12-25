@@ -60,17 +60,10 @@ loaded by `open.setup()`.
 require("open.integrations.telescope").picker()
 ```
 
-Or register it as a telescope extension once (e.g. in your telescope
-config), then call it through `telescope.extensions`:
-
-```lua
-require("telescope").register_extension(
-  require("open.integrations.telescope").extension()
-)
-
--- later, anywhere:
-require("telescope").extensions.open.open()
-```
+`extension()` returns `{ exports = { open = picker } }`, the shape of a
+telescope extension module. open.nvim ships no `telescope._extensions.open`
+module, so `:Telescope open` exists only if your own configuration provides
+one that returns this table.
 
 Each row shows the handler's key and description; the previewer shows what
 that handler would actually open (path or URL) for the buffer you called it

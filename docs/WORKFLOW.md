@@ -12,9 +12,11 @@ resolved by two independent, ordered fallback chains, and it pays to know
 the order because it explains the surprises.
 
 **Target** (1st arg, when omitted) — `open/context.lua`'s `default_target()`:
-1. Current buffer is a neo-tree / nvim-tree / netrw buffer → `default_filemanager`.
+1. Current buffer is a tree buffer (netrw, neo-tree, nvim-tree, oil, any
+   explorer registered at `lib.nvim.explorer`) → `default_filemanager`.
 2. Otherwise, whichever of `<cfile>` / `<cWORD>` / buffer path is non-empty
-   is checked for a URL-ish prefix (`http(s)://`, `ftp://`, `www.`) → `default_browser`.
+   is checked for a URL-ish prefix (`http(s)://`, `ftp://`, `file://`, `www.`)
+   → `default_browser`.
 3. Anything else → `default_filemanager`.
 
 **Scope** (2nd arg, when omitted) — `M.resolve()`, and it's target-aware, not
@@ -50,7 +52,7 @@ signals. Practical reasons to reach for it instead of trusting context:
 
 `git` deliberately does not fall back to a guess outside a repo — it walks
 up from the cwd for a `.git` marker and resolves to nothing if there is
-none, so `:Open filemanager git` in a non-repo buffer is a clean no-op
+none, so `:Open filemanager git` with a cwd outside a repository is a clean no-op
 ("Nothing to open"), not a wrong directory.
 
 Keywords (`zshrc`, `nvim_init`, `pwsh_profile`, …) work as the scope
@@ -181,8 +183,7 @@ than expected, the fix is almost always in `candidate_targets()`'s notion of
 and `registry.lua`'s dispatch step log to `:messages` when it's on: the raw
 signals collected (tree path, cfile, cword, visual, buffer path), what
 `resolve()` decided the final text/is_url/is_path were, and which handler
-actually got the dispatch call. Leave it off day-to-day — the logging call
-itself is gated behind `is_debug()` so there's no cost when disabled — but
+actually got the dispatch call. Leave it off day-to-day, but
 flip it on before filing a bug report or before assuming a keyword resolved
 to the wrong path; the log line shows the exact `arg`/`target`/`text` triple
 that produced the result.
