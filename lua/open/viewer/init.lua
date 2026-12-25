@@ -211,13 +211,27 @@ end
 --- Display form of a target: a local path under the cwd is shown relative to
 --- it, because an absolute path repeats the same 40-character prefix on every
 --- row and pushes the part that actually differs off the right edge.
+---
+--- The cwd is a resolved path, a target written in the text may lead there
+--- through a link: its folder is resolved, too, once per folder of the list
+--- and never one on another computer.
 ---@param lk OpenNvim.Viewer.Link
+---@param folders table<string, string>|nil  the folders resolved so far
 ---@return string
-function M.display_target(lk)
+function M.display_target(lk, folders)
   if lk.is_url then return lk.target end
   local cwd = vim.fs.normalize(vim.fn.getcwd(), { expand_env = false })
   local t = vim.fs.normalize(lk.target, { expand_env = false })
   if t:sub(1, #cwd + 1) == cwd .. "/" then return t:sub(#cwd + 2) end
+
+  local folder, name = t:match("^(.+)/([^/]+)$")
+  local absolute = folder and (folder:find("^/[^/]") or folder:find("^%a:/"))
+  if absolute and not lk.unchecked then
+    folders = folders or {}
+    if not folders[folder] then folders[folder] = vim.uv.fs_realpath(folder) or folder end
+    local real = vim.fs.normalize(folders[folder], { expand_env = false }) .. "/" .. name
+    if real:sub(1, #cwd + 1) == cwd .. "/" then return real:sub(#cwd + 2) end
+  end
   return t
 end
 
@@ -233,10 +247,10 @@ function M.labels(links, width)
   width = width or math.max(40, math.min((vim.o.columns or 80) - 8, 160))
 
   local kind_w, where_w = 0, 0
-  local wheres, targets = {}, {}
+  local wheres, targets, folders = {}, {}, {}
   for i, lk in ipairs(links) do
     wheres[i] = M.where(lk)
-    targets[i] = M.display_target(lk)
+    targets[i] = M.display_target(lk, folders)
     kind_w = math.max(kind_w, vim.fn.strdisplaywidth(lk.kind))
     where_w = math.max(where_w, vim.fn.strdisplaywidth(wheres[i]))
   end

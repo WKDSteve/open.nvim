@@ -40,6 +40,7 @@ stubbing either dependency away.
 | --- | --- |
 | `harvest_scope_spec.lua` | `lib.nvim.harvest.scope` resolution (buffer/range/path scopes, ignore list, binary/oversized skip, CRLF normalization) |
 | `harvest_render_spec.lua` | `lib.nvim.harvest.render` output shapes (markdown table, csv, lines) |
+| `viewer_linked_folder_spec.lua` | the list shows a target relative to the cwd, also when a link leads to its folder |
 | `viewer_scan_spec.lua` | `open.viewer.scan`: link extraction — bare URLs, markdown links, code-fence skipping, path resolution, anchors |
 | `viewer_spec.lua` | `open.viewer`: collect/filter/sort/labels/rows/as_markdown/open(), end to end against real buffers and temp files |
 | `usrcmds_spec.lua` | `open.bindings.usrcmds`: `:Open [target] [scope]` grammar, the `:Open viewer` kind/scope disambiguation, `:UrlView`/`:MDLinksView` wrappers, and the "viewer" reserved-key guard |
