@@ -105,6 +105,7 @@ when it resolves to an existing path. On Windows a path on another computer
 (`//server/share/x`) is offered without a look at it: the look alone connects to
 that computer. The look comes with the choice, as it does with
 `:Open` and the keys. The computers of the current file and of the working
-directory are looked at right away. "List Links Here" (`:Open viewer %`) is
+directory are looked at right away. A handler switched off via `handlers` gets no
+entry. "List Links Here" (`:Open viewer %`) is
 always offered. Opt out entirely with `menu = { enable = false }` in
 `setup()` — see [docs/configuration.md](configuration.md#menu).

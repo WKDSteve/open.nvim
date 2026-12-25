@@ -226,11 +226,15 @@ packer: >lua
     <cfile> is an existing path  default_filemanager, split, vsplit, tab
     anything else             default_filemanager only
 
+  A handler that is not registered (switched off via `handlers`) is left out.
+  If one candidate remains, it is picked without a prompt, unless the
+  automatic pick is the one switched off: then the picker offers what is left.
+
   An explicit target always bypasses the picker.
 
 `menu`
   `enable` (default true). When false, `open.integrations.menu` returns no
-  entries.
+  entries. A handler switched off via `handlers` gets no entry either.
 
 `integrations`
   `ui_menu` (default true). When false, ui.nvim's right-click menu does not
