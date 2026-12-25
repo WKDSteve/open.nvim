@@ -44,6 +44,12 @@ local function check_lib_nvim()
     })
   end
 
+  if not require("open.util").can_ask() then
+    vim.health.warn("lib.nvim cannot ask about a file: address (lib.nvim too old)", {
+      "Update lib.nvim: without it a file: address of a program or of another computer is not opened.",
+    })
+  end
+
   -- The :Open command itself is built on lib.nvim.bindings.usercmd.composer.
   if pcall(require, "lib.nvim.bindings.usercmd.composer") then
     vim.health.ok("lib.nvim.bindings.usercmd.composer available")

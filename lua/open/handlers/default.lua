@@ -25,13 +25,7 @@ local function run(ctx)
     return false
   end
 
-  local refused = not ctx.path and require("open.util").refused_link(ctx.text)
-  if refused then
-    notify.warn(refused)
-    return false
-  end
-
-  return require("open.util").ask_program(ctx, function()
+  return require("open.util").ask(ctx, function()
     local ok, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
     if ok then
       notify.info(ctx.text)

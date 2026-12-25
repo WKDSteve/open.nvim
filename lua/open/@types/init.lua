@@ -49,6 +49,7 @@
 ---@field names_file? boolean True when `text` was given as a file or folder (`%`, `path=`, a tree node), on disk or not
 ---@field is_buffer?  boolean True when that file is the one of the current buffer
 ---@field from_buffer? boolean True when the text under the cursor or the selection named it, not the user or a tree
+---@field host_asked? boolean True when the user has said yes to the computer that `text` names
 
 -- ---------------------------------------------------------------------------
 -- Signals
