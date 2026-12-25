@@ -24,7 +24,7 @@ Linux, macOS, native Windows and WSL — most of the bugs live exactly there.
 
 ## Ground rules
 
-- Lua only, idiomatic Neovim Lua. 2-space indentation, `.stylua.toml` decides
+- Lua only, idiomatic Neovim Lua. 2-space indentation, `stylua.toml` decides
   the rest.
 - **Cross-platform dispatch is lib.nvim's, not this plugin's.**
   `lib.nvim.cross.open_default` owns extension and scheme dispatch, including
