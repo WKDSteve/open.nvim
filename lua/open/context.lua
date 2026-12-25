@@ -325,6 +325,15 @@ local function visual_text(mode)
   return table.concat(lines, "\n")
 end
 
+---`expand()` of a word under the cursor; "" where there is none. It raises (E446) instead of answering on a line
+---without a file name.
+---@param what string
+---@return string
+local function at_cursor(what)
+  local ok, text = pcall(vim.fn.expand, what)
+  return ok and text or ""
+end
+
 -- ---------------------------------------------------------------------------
 -- Target classification
 -- ---------------------------------------------------------------------------
@@ -359,11 +368,11 @@ function M.gather(opts)
 
   signals.tree_path = resolve_tree_node_path()
 
-  local cfile = vim.fn.expand("<cfile>")
+  local cfile = at_cursor("<cfile>")
   signals.cfile = (cfile ~= "" and cfile) or nil
   signals.cfile_path, signals.unchecked = resolve_existing_path(signals.cfile, nil, signals.unasked)
 
-  local cword = vim.fn.expand("<cWORD>")
+  local cword = at_cursor("<cWORD>")
   signals.cword = (cword ~= "" and cword) or nil
 
   local mode = vim.fn.mode()
