@@ -19,7 +19,7 @@ Optional, each degrading to nothing when absent:
 | | |
 | --- | --- |
 | [images.nvim](https://github.com/WKDSteve/images.nvim) | An inline image viewer instead of the system one |
-| telescope.nvim | An opt-in picker that lists the registered handlers (`open.integrations.telescope`) |
+| telescope.nvim | An opt-in picker that lists the registered handlers (`:Telescope open`) |
 | [ui.nvim](https://github.com/WKDSteve/ui.nvim) | Backs the handler-choice picker (`opts.picker.enabled = true`) and the `open.integrations.menu` context-menu entries |
 
 No external tool is declared in [install.json](install.json), which is read by lib.nvim's

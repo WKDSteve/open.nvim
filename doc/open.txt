@@ -758,7 +758,14 @@ lazy.nvim: >lua
 Opt-in telescope.nvim source listing every registered handler, with a live
 preview of what it would open for the current context, and dispatching
 whichever one is picked — the same effect as `:Open {key}`, but browsable
-and previewable first. Not loaded by `open.setup()`. >lua
+and previewable first. Not loaded by `open.setup()`. >vim
+
+  :Telescope open
+<
+open.nvim ships `telescope._extensions.open`, so the command needs no
+configuration of its own; telescope loads the extension on first use. With a
+lazy-loading plugin manager open.nvim has to be on the runtimepath by then.
+The same picker from Lua: >lua
 
   require("open.integrations.telescope").picker()
 <
@@ -770,10 +777,8 @@ and previewable first. Not loaded by `open.setup()`. >lua
                                        *open.integrations.telescope.extension()*
 `require("open.integrations.telescope").extension()`
 
-  Returns `{ exports = { open = picker } }`, the shape of a telescope
-  extension module. open.nvim ships no `telescope._extensions.open` module,
-  so `:Telescope open` exists only if your own configuration provides one that
-  returns this table.
+  Returns `{ exports = { open = picker } }`, the table that
+  `telescope._extensions.open` registers for `:Telescope open`.
 
 ==============================================================================
 11. HEALTH CHECK                                               *open-health*
@@ -834,6 +839,8 @@ Reports:
       urlview.lua           urlview.nvim "open_in_browser" action (opt-in)
       telescope.lua         telescope.nvim handler-picker source (opt-in)
       menu.lua              context-aware context-menu entries (opt-in)
+  lua/telescope/_extensions/
+    open.lua                `:Telescope open` (loaded by telescope only)
 
 Each leaf module exposes only plain functions or a `register_all(fn)` entry
 point; `init.lua` is the only place that registers a user command.
