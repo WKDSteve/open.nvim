@@ -93,20 +93,32 @@ function M.items(_opts)
     local fm_ctx = context.resolve(nil, cfg.default_filemanager, signals)
     local term_ctx = context.resolve(nil, "terminal", signals)
 
+    -- A handler switched off via `opts.handlers` gets no entry.
+    local registry = require("open.registry")
+    local function has(key)
+      return registry.get(key) ~= nil
+    end
+
     cm.group(
       out,
-      cm.entry(default_ctx ~= nil, "Open", function()
+      cm.entry(has(default_target) and default_ctx ~= nil, "Open", function()
         require("open").open(default_target)
       end, keymaps.open_default, { icon = icon.open })
     )
 
     cm.group(
       out,
-      cm.entry(browser_ctx ~= nil and browser_ctx.is_url, "Open in Browser", function()
-        require("open").open(cfg.default_browser)
-      end, keymaps.open_browser, { icon = icon.browser }),
       cm.entry(
-        signals.unchecked or (fm_ctx ~= nil and fm_ctx.is_path),
+        has(cfg.default_browser) and browser_ctx ~= nil and browser_ctx.is_url,
+        "Open in Browser",
+        function()
+          require("open").open(cfg.default_browser)
+        end,
+        keymaps.open_browser,
+        { icon = icon.browser }
+      ),
+      cm.entry(
+        has(cfg.default_filemanager) and (signals.unchecked or (fm_ctx ~= nil and fm_ctx.is_path)),
         "Reveal in File Manager",
         function()
           require("open").open(cfg.default_filemanager)
@@ -115,7 +127,7 @@ function M.items(_opts)
         { icon = icon.manager }
       ),
       cm.entry(
-        signals.unchecked or (term_ctx ~= nil and term_ctx.is_path),
+        has("terminal") and (signals.unchecked or (term_ctx ~= nil and term_ctx.is_path)),
         "Open in Terminal",
         function()
           require("open").open("terminal")

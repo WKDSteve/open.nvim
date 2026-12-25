@@ -38,8 +38,8 @@ local function run_open(target_raw, scope)
     local cfg = require("open.config").get()
 
     if not target_raw and cfg.picker and cfg.picker.enabled then
-      local candidates = context.candidate_targets(signals)
-      if #candidates > 1 then
+      local candidates = context.picker_targets(signals)
+      if candidates then
         require("open.picker").select(candidates, scope, signals)
         return
       end

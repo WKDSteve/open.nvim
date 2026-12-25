@@ -258,6 +258,10 @@ Candidates by context:
 | `<cfile>` resolves to an existing path | `default_filemanager`, `split`, `vsplit`, `tab` |
 | Anything else | `default_filemanager` only |
 
+A handler that is not registered (switched off via `handlers`) is left out. If
+one candidate remains, it is picked without a prompt, unless the automatic pick
+is the one switched off: then the prompt offers what is left.
+
 An explicit target (`:Open browser`, `open.open("browser")`) always bypasses
 the picker, same as before this option existed.
 

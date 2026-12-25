@@ -419,12 +419,11 @@ function M.default_target(signals)
   return cfg.default_filemanager
 end
 
----Candidate handler keys for a no-explicit-target invocation, used by the
----opt-in `picker` feature (see |open-config|) to offer a choice instead of
----the single automatic pick `default_target()` would make.
+---The handler keys a context calls for, whether they are registered or not.
+---@internal
 ---@param signals OpenNvim.Signals
 ---@return string[]
-function M.candidate_targets(signals)
+local function context_targets(signals)
   local cfg = require("open.config").get()
 
   if signals.tree_path then return { cfg.default_filemanager } end
@@ -435,6 +434,33 @@ function M.candidate_targets(signals)
   if signals.cfile_path then return { cfg.default_filemanager, "split", "vsplit", "tab" } end
 
   return { cfg.default_filemanager }
+end
+
+---Candidate handler keys for a no-explicit-target invocation, used by the
+---opt-in `picker` feature (see |open-config|) to offer a choice instead of
+---the single automatic pick `default_target()` would make. Only registered
+---handlers: one switched off via `opts.handlers` is not offered, so the list
+---can be empty.
+---@param signals OpenNvim.Signals
+---@return string[]
+function M.candidate_targets(signals)
+  local registry = require("open.registry")
+  return vim.tbl_filter(function(key)
+    return registry.get(key) ~= nil
+  end, context_targets(signals))
+end
+
+---The keys the handler picker should offer, nil when there is nothing to choose.
+---A single candidate is still offered when the automatic pick is switched off.
+---@param signals OpenNvim.Signals
+---@return string[]|nil
+function M.picker_targets(signals)
+  local candidates = M.candidate_targets(signals)
+  if #candidates > 1 then return candidates end
+  if #candidates == 1 and not require("open.registry").get(M.default_target(signals)) then
+    return candidates
+  end
+  return nil
 end
 
 ---Resolve what should be opened for `target`.
