@@ -2,8 +2,9 @@
 ---@brief Opt-in handler-choice picker for ambiguous no-target invocations.
 ---@description
 --- Used by both `open.open()` and `:Open` when `cfg.picker.enabled == true`
---- and `open.context.candidate_targets()` returns more than one candidate
---- for the current context. When ui.nvim is installed, routes through
+--- and `open.context.picker_targets()` returns candidates for the current
+--- context: more than one, or the one left when the automatic pick is
+--- switched off. When ui.nvim is installed, routes through
 --- `ui.kit.select` with `respect_override = true`: any `vim.ui.select`
 --- override (telescope-ui-select, fzf-lua, dressing.nvim) is still picked up
 --- automatically, but kit's own themed chooser is used when nothing has

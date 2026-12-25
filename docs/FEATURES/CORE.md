@@ -68,7 +68,7 @@ themed chooser is used otherwise. An explicit target (`:Open browser`,
 `open.open("browser")`) always bypasses the picker.
 
 - **Module:** `open/picker.lua` (`M.select`), `open/context.lua`
-  (`M.candidate_targets`)
+  (`M.candidate_targets`, `M.picker_targets`)
 - **Config:** `opts.picker.enabled` (default `false`)
 
 ## Custom handlers via setup()

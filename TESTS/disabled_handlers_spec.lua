@@ -6,7 +6,9 @@
 -- could only end in "Unknown target".
 
 return function(H)
-  local orig_registry = package.loaded["open.registry"]
+  -- open.bindings.keymaps keeps the registry it was loaded with: load it before the registry is replaced.
+  local orig_registry = require("open.registry")
+  require("open.bindings.keymaps")
   local orig_picker = package.loaded["open.picker"]
 
   local offered
@@ -98,6 +100,12 @@ return function(H)
       H.ok(names()["Open in Browser"], "the browser entry is there")
       setup({ "filemanager" })
       H.falsy(names()["Open in Browser"], "no browser entry without the browser module")
+
+      -- an entry hands its key to open.open(), which takes it in any case
+      package.loaded["open.registry"] = nil
+      require("open").setup({ default_browser = "Firefox" })
+      H.ok(names()["Open"], "the default entry is there for a key in another case")
+      H.ok(names()["Open in Browser"], "the browser entry is there for a key in another case")
     end)
   end)
 

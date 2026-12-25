@@ -93,10 +93,11 @@ function M.items(_opts)
     local fm_ctx = context.resolve(nil, cfg.default_filemanager, signals)
     local term_ctx = context.resolve(nil, "terminal", signals)
 
-    -- A handler switched off via `opts.handlers` gets no entry.
+    -- A handler switched off via `opts.handlers` gets no entry. Looked up in lower case, as
+    -- `open.open()` does with the key an entry hands it: `default_browser = "Firefox"` works here.
     local registry = require("open.registry")
     local function has(key)
-      return registry.get(key) ~= nil
+      return registry.get(key:lower()) ~= nil
     end
 
     cm.group(
