@@ -15,9 +15,9 @@ return {
     "explorer",
     "notepad",
     "powershell",
+    "pwsh", -- PowerShell 7, taken first where it is installed (`explorer` catches `explorer.exe`)
     "xdg-open",
     "open",
-    "explorer.exe",
     "rundll32",
     "nautilus",
   },
