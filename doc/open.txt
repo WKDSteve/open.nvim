@@ -57,10 +57,12 @@ Depends on lib.nvim (a deliberate shared dependency).
 ==============================================================================
 3. INSTALLATION                                             *open-installation*
 
-open.nvim only does anything once `:Open` is invoked, so it should be loaded
-lazily on that command rather than eagerly (`lazy = false`) or on a UI event
-(`event = "VeryLazy"`) — those would just load the plugin sooner for no
-benefit.
+The commands are all you need to lazy-load on. Two things, however, are
+registered by `setup()` and therefore exist only once the plugin is loaded:
+the office document redirect (|open-office-open|, a `BufReadCmd` autocmd, on
+by default) and your `keymaps`. With the spec below, a `.docx` opened before
+the first `:Open` is read as text; load the plugin at startup
+(`lazy = false`) if you want the redirect from the start.
 
 lazy.nvim: >lua
   {
@@ -169,7 +171,8 @@ packer: >lua
   Optional keymaps for common invocations. None registered by default.
   Accepted keys come from the live handler registry, not a fixed list:
   `open_default` (bare `:Open`) plus `open_<handler key>` for every
-  registered handler — `open_browser`, `open_filemanager`, `open_split`,
+  registered handler except `default` — `open_browser`, `open_filemanager`,
+  `open_split`,
   `open_vsplit`, `open_tab`, `open_terminal`, `open_image`, `open_notepad`,
   the named browsers (`open_firefox`, `open_chrome`, ...), and any handler
   added via `custom_handlers` — plus the historical alias `open_manager`
@@ -562,7 +565,7 @@ To disable all built-in keywords: >lua
 
   :Open <Tab>                      viewer and all registered handler names
   :Open browser <Tab>              %  cfile  cwd  git  path=  <keywords>  <files>
-  :Open split zsh<Tab>             → zshrc  zprofile  (keyword prefix match)
+  :Open split z<Tab>               → zprofile  zshrc  (keywords, then files)
   :Open filemanager path=<Tab>     file/directory completion after path=
 <
 The viewer commands complete their own grammar: >
