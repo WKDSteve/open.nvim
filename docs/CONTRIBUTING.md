@@ -78,9 +78,9 @@ Linux, macOS, native Windows and WSL — most of the bugs live exactly there.
    than failing silently.
 4. If it cannot work on a platform, register it anyway and refuse there — see
    the ground rules.
-5. Register it in the handler table so `<Tab>` completion and
-   `:checkhealth open`'s registered-handlers section pick it up without a
-   second list.
+5. List it in `HANDLER_MODULES` (`lua/open/init.lua`) and in `handlers`
+   (`config/DEFAULTS.lua`); `<Tab>` completion and `:checkhealth open`'s
+   registered-handlers section read the registry and pick it up from there.
 6. Add a spec under `TESTS/`.
 7. Document it in [`cheatsheet.md`](cheatsheet.md),
    [`FEATURES/HANDLERS.md`](FEATURES/HANDLERS.md) and

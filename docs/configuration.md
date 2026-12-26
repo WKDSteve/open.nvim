@@ -49,7 +49,7 @@ require("open").setup({
 
   -- Optional keymaps for common invocations. Empty by default (no default
   -- keymaps are registered). Keys are open_default (bare `:Open`) and
-  -- open_<handler key> for any registered handler, plus the historical alias
+  -- open_<handler key> for any registered handler but `default`, plus the alias
   -- open_manager (= open_filemanager). Values are the {lhs}.
   keymaps = {
     -- open_default  = "<leader>oo",  -- :Open
@@ -147,7 +147,7 @@ normal-mode mapping for that fixed invocation:
 | Key | Triggers |
 |---|---|
 | `open_default` | `:Open` (context-aware default) |
-| `open_<handler key>` | `:Open <handler key>` — every registered handler |
+| `open_<handler key>` | `:Open <handler key>` — every registered handler except `default` |
 | `open_manager` | `:Open filemanager` (historical alias of `open_filemanager`) |
 
 With the default handler set that means `open_browser`, `open_filemanager`,

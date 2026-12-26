@@ -71,7 +71,8 @@ require("open").setup({
 ```
 
 **The accepted keys come from the handler registry**, so `open_<handler key>`
-works for every registered handler — `split`, `vsplit`, `tab`, `terminal`,
+works for every registered handler except `default` (`open_default` means the
+bare `:Open`) — `split`, `vsplit`, `tab`, `terminal`,
 `image`, `notepad`, `filemanager`, `browser`, the named browsers
 (`open_firefox`, `open_chrome`, …), and any handler you added through
 `custom_handlers`. `open_manager` is kept as a historical alias of

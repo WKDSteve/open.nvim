@@ -73,7 +73,7 @@ Examples:
 :Open browser <Tab>              %  cfile  cwd  git  path=  <keywords>  <file completion>
 :Open split <Tab>                %  cfile  cwd  git  path=  <keywords>  <file completion>
 :Open filemanager path=<Tab>     file/directory completion after path=
-:Open split zsh<Tab>             → zshrc  zprofile  (keyword prefix filter)
+:Open split z<Tab>               → zprofile  zshrc  (keyword prefix filter, then files)
 ```
 
 ## `:Open viewer` / `:UrlView` / `:MDLinksView`

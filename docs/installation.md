@@ -31,10 +31,12 @@ which platform tools resolved.
 
 ## Installing
 
-open.nvim only does anything once `:Open` is actually invoked, so it should be
-loaded lazily on that command rather than eagerly at startup (`lazy = false`)
-or on a UI event (`event = "VeryLazy"`) — those would just load the plugin
-sooner for no benefit.
+The commands are all you need to lazy-load on. Two things, however, are
+registered by `setup()` and therefore exist only once the plugin is loaded:
+the [office document redirect](configuration.md#office_open) (a `BufReadCmd`
+autocmd, on by default) and your `keymaps`. With the spec below, a `.docx` opened
+before the first `:Open` is read as text; load the plugin at startup
+(`lazy = false`) if you want the redirect from the start.
 
 ```lua
 -- lazy.nvim
