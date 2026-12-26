@@ -484,6 +484,9 @@ to `:Open` and appear in tab-completion.
 Loaded automatically unless `builtin_keywords = false`.
 Dynamic keywords (marked ✦) are resolved at invocation time. `~/.config`
 stands for `$XDG_CONFIG_HOME` when that is set (except for starship).
+`pwsh_profile`, `gitignore_global` and `gitmessage` ask a program. One that
+has not answered after 10 seconds is stopped: you get a warning, nothing is
+opened (no fallback path either), and the next use asks again.
 
 Shell profiles ~
   pwsh_profile      PowerShell $PROFILE (✦ requires pwsh/powershell on PATH)

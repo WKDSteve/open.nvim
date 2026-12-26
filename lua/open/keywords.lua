@@ -43,6 +43,11 @@ end
 ---@type table<string, string|false>
 local capture_cache = {}
 
+---@internal
+---Longest wait for one `capture` command, in ms. The editor is blocked for that
+---long, so it only has to be above a slow but healthy PowerShell start.
+local CAPTURE_TIMEOUT_MS = 10000
+
 ---Run a command synchronously and return trimmed stdout, or nil on failure.
 ---
 ---Stays synchronous: the resolvers below are stored as functions and called
@@ -53,9 +58,14 @@ local capture_cache = {}
 ---`$PROFILE`, and a PowerShell start alone costs several hundred milliseconds.
 ---Repeat use of the same keyword is free now. `false` is cached for failures so
 ---a missing tool is not retried on every invocation either.
+---
+---A command still running after `CAPTURE_TIMEOUT_MS` is killed and reported.
+---Its output is dropped and the second value is true, so that the caller does
+---not fall back to a guess. A timeout is not cached: the next use tries again.
 ---@internal
 ---@param argv string[]
----@return string|nil
+---@return string|nil out
+---@return boolean|nil timed_out
 local function capture(argv)
   if not vim.system then return nil end
 
@@ -63,7 +73,18 @@ local function capture(argv)
   local hit = capture_cache[key]
   if hit ~= nil then return hit or nil end
 
-  local res = vim.system(argv, { text = true }):wait()
+  local res = vim.system(argv, { text = true }):wait(CAPTURE_TIMEOUT_MS)
+  -- wait() kills at the limit and sets code 124; there is no result at all when
+  -- the killed command left a process behind that still holds its pipes
+  if not res or res.code == 124 then
+    require("lib.nvim.notify").create("[open]").warn(
+      ("no answer from `%s` within %d s, nothing opened"):format(
+        table.concat(argv, " "),
+        CAPTURE_TIMEOUT_MS / 1000
+      )
+    )
+    return nil, true
+  end
   -- a killed process reports code 0 and a signal
   if res.code ~= 0 or (res.signal or 0) ~= 0 then
     capture_cache[key] = false
@@ -98,7 +119,7 @@ local function resolve_pwsh_profile()
     or (vim.fn.executable("powershell") == 1 and "powershell")
     or nil
   if not exe then return nil end
-  return capture({ exe, "-NoProfile", "-Command", "[Console]::Write($PROFILE)" })
+  return (capture({ exe, "-NoProfile", "-Command", "[Console]::Write($PROFILE)" }))
 end
 
 ---Resolve `init.lua` or `init.vim`, whichever exists for this platform.
@@ -146,7 +167,8 @@ end
 ---@internal
 ---@return string|nil
 local function resolve_gitignore_global()
-  local from_cfg = capture({ "git", "config", "--global", "core.excludesFile" })
+  local from_cfg, timed_out = capture({ "git", "config", "--global", "core.excludesFile" })
+  if timed_out then return nil end
   return from_cfg
     or first_existing({
       config_path("git/ignore"),
@@ -157,9 +179,10 @@ end
 
 ---Resolve the git commit-message template path from git config or default.
 ---@internal
----@return string
+---@return string|nil
 local function resolve_gitmessage()
-  local from_cfg = capture({ "git", "config", "--global", "commit.template" })
+  local from_cfg, timed_out = capture({ "git", "config", "--global", "commit.template" })
+  if timed_out then return nil end
   return from_cfg or expand("~/.gitmessage")
 end
 
