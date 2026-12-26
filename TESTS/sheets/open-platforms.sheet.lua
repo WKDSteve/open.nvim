@@ -24,11 +24,15 @@ return {
       vim.api.nvim_cmd({ cmd = "edit", args = { _G.file }, magic = { file = false, bar = false } }, {})
       _G.file = vim.fs.normalize(vim.api.nvim_buf_get_name(0), { expand_env = false })
       vim.api.nvim_win_set_cursor(0, { 1, 20 })
-      -- the PowerShell script of lib.nvim gets the path and is told to select it
+      -- the PowerShell script of lib.nvim, started as a file, gets the path and is told to select it
       _G.selects = function(path)
         local argv = _G.P.argv[4]
-        local tail = "\n} -Path '" .. path .. "' -Select" -- behind the script itself, all one argument
-        return eq({ argv[#argv - 1], argv[#argv]:sub(-#tail) }, { "-Command", tail })
+        local n = #argv
+        local script = argv[n - 3]:match("[^/\\]+$")
+        return eq(
+          { argv[n - 4], script, argv[n - 2], argv[n - 1], argv[n] },
+          { "-File", "win_reveal.ps1", "-Path", path, "-Select" }
+        )
       end
       _G.P.record()]],
       note = "a note with the link, the cursor on it; from here on nothing is started, only recorded",
