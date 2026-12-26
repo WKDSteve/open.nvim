@@ -395,9 +395,16 @@ return function(H)
   end
 
   -- gather(): an empty line has no name under the cursor, which is not an error -----
+  -- Not every Neovim raises here (0.12.2 answers ""), 0.12.6 does with E446: the stand-in raises like that one.
   do
     H.scratch({ "" })
+    local real_expand = vim.fn.expand
+    vim.fn.expand = function(what, ...)
+      if what == "<cfile>" or what == "<cWORD>" then error("E446: No file name under cursor") end
+      return real_expand(what, ...)
+    end
     local ok, signals = pcall(context.gather)
+    vim.fn.expand = real_expand
     H.ok(ok, "gather() on an empty line does not raise: " .. tostring(signals))
     H.falsy(ok and signals.cfile, "no cfile on an empty line")
     H.falsy(ok and signals.cword, "no cword on an empty line")
