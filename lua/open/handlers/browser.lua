@@ -145,8 +145,7 @@ function M.register_all(register_fn)
     run = function(ctx)
       local url = to_url(ctx)
       if not url then return false end
-      -- a file goes to the system's handler too, not to a program that is sure to be a browser
-      return util.ask(ctx, function()
+      local function start()
         local plat = platform.get()
         local cmd = default_browser_cmd(url, plat)
         local ok, err = util.run_detached(cmd, "browser")
@@ -156,7 +155,11 @@ function M.register_all(register_fn)
           notify.error(err or "could not launch the default browser")
         end
         return ok
-      end)
+      end
+      -- a search is not asked about: what is opened is the search address, not the text
+      if not ctx.is_url and not ctx.path then return start() end
+      -- a file goes to the system's handler too, not to a program that is sure to be a browser
+      return util.ask(ctx, start)
     end,
   })
 

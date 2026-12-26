@@ -46,8 +46,20 @@ function M.can_ask()
   return type(require("lib.nvim.uri").as_file) == "function"
 end
 
+---A web or mail address, which is opened without a word: `http://`, `https://`, `mailto:`, and `www.` with nothing
+---but a host in front of the first `/`.
+---@param text string
+---@return boolean
+local function is_web(text)
+  local lower = text:lower()
+  if lower:find("^https?://") or lower:find("^mailto:") then return true end
+  if lower:find("\\", 1, true) or lower:find("..", 1, true) then return false end
+  return (lower:find("^www%.[%w.-]+$") or lower:find("^www%.[%w.-]+[/:?#]")) ~= nil
+end
+
 ---Call `open`, after the questions about what `ctx` names: is it on another computer, and is it a program the system
----would run. Asked are a `file:` address, wherever it comes from, and a file on disk that the text of a buffer names.
+---would run. A web or mail address is not asked about. Asked is every other text that is handed on, whatever its form
+---(`file:`, `url:`, `ftp:`, ...), and a file on disk that the text of a buffer names.
 ---@param ctx OpenNvim.Context
 ---@param open fun(): boolean
 ---@param computer_only boolean|nil  A browser gets it, which shows a file and runs none
@@ -59,16 +71,21 @@ function M.ask(ctx, open, computer_only)
     if not ctx.from_buffer then return open() end
     return ask_program(ctx.path, open, warn)
   end
+  if is_web(ctx.text) then return open() end
+  local why = require("lib.nvim.fs.open.is_program").link(ctx.text)
   if not M.can_ask() then
-    local why = require("lib.nvim.fs.open.is_program").link(ctx.text)
-    if not why then return open() end
-    warn(
-      ("not opened, the link %s, and lib.nvim is too old to ask about it: %s"):format(why, ctx.text)
-    )
-    return false
+    if why then
+      warn(
+        ("not opened, the link %s, and lib.nvim is too old to ask about it: %s"):format(
+          why,
+          ctx.text
+        )
+      )
+      return false
+    end
+    if ctx.text:lower():find("^file:") then return open() end
   end
-  if not require("lib.nvim.uri").as_file(ctx.text) then return open() end
-  if require("lib.nvim.fs.open.is_program").link(ctx.text) == "contains a control character" then
+  if why == "contains a control character" then
     warn("not opened, the link contains a control character: " .. vim.fn.strtrans(ctx.text))
     return false
   end
