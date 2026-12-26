@@ -14,6 +14,7 @@ return {
     surface = { "command:Open browser", "config:keymaps.open_browser", "config:default_browser" },
     docs = "docs/FEATURES/HANDLERS.md",
   },
+  -- No feature sheet: open-named-browser.sheet.lua needs installed browsers, so it does not count as the feature sheet.
   {
     id = "open.named-browser",
     title = ":Open chrome / firefox / edge / brave / opera / safari opens the URL in that browser",
