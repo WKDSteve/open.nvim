@@ -57,6 +57,10 @@ starship, which does not read it); `nvim_init` is `stdpath("config")`.
 | `gitignore_global` | `core.excludesFile` from git config, else the first of `~/.config/git/ignore`, `~/.gitignore_global`, `~/.gitignore` |
 | `gitmessage` | `commit.template` from git config, or `~/.gitmessage` |
 
+`pwsh_profile`, `gitignore_global` and `gitmessage` ask a program. One that has
+not answered after 10 seconds is stopped: you get a warning, nothing is opened
+(no fallback path either), and the next use asks again.
+
 ## SSH
 
 | Keyword | Path |

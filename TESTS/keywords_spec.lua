@@ -112,6 +112,60 @@ return function(H)
     vim.system = orig_system
   end
 
+  -- a command that hangs is cut off: a warning, no path, nothing cached -------
+  do
+    local orig_mod, orig_notify = package.loaded["open.keywords"], package.loaded["lib.nvim.notify"]
+    local orig_system, orig_exe = vim.system, vim.fn.executable
+    package.loaded["open.keywords"] = nil -- a fresh capture cache
+
+    local warnings, limits, calls = {}, {}, 0
+    package.loaded["lib.nvim.notify"] = {
+      create = function()
+        return {
+          warn = function(message)
+            warnings[#warnings + 1] = message
+          end,
+        }
+      end,
+    }
+    vim.fn.executable = function()
+      return 1
+    end
+
+    -- what wait(ms) gives back for a killed command, and for one whose pipes never close
+    local answer = { code = 124, signal = 9, stdout = "/half/an/ans" }
+    vim.system = function()
+      calls = calls + 1
+      return {
+        wait = function(_, ms)
+          limits[#limits + 1] = ms or false
+          return answer
+        end,
+      }
+    end
+
+    local ok, err = pcall(function()
+      local kw = require("open.keywords").builtin()
+      for _, name in ipairs({ "pwsh_profile", "gitignore_global", "gitmessage" }) do
+        H.eq(kw[name](), nil, name .. ": a timeout gives no path, neither half nor fallback")
+        H.ok(limits[#limits], name .. ": the wait has a time limit")
+      end
+      H.eq(#warnings, 3, "each timeout is reported")
+      H.contains(warnings[3], "commit.template", "the warning names the command")
+
+      answer = nil
+      H.eq(kw.gitmessage(), nil, "no result at all counts as a timeout")
+
+      answer = { code = 0, signal = 0, stdout = "tmpl-path\n" }
+      H.eq(kw.gitmessage(), "tmpl-path", "a timeout is not cached, the next use asks again")
+      H.eq(calls, 5, "every use after a timeout started the command")
+    end)
+
+    package.loaded["open.keywords"], package.loaded["lib.nvim.notify"] = orig_mod, orig_notify
+    vim.system, vim.fn.executable = orig_system, orig_exe
+    if not ok then error(err, 0) end
+  end
+
   -- resolve_pip_conf (Windows): an unset APPDATA does not throw (LUA-16) -----
   -- vim.fn.getenv() returns vim.NIL (userdata) for an unset variable, not
   -- Lua nil, so a bare `or ""` guard on it never fires.
