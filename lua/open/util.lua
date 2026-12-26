@@ -53,10 +53,14 @@ end
 local function is_web(text)
   local lower = text:lower()
   if lower:find("^https?://") or lower:find("^mailto:") then return true end
-  if lower:find("\\", 1, true) or lower:find("..", 1, true) then return false end
+  if lower:find("\\", 1, true) then return false end
+  -- `..` as a step of its own only: "v1...v2" is a name like any other
+  for _, step in ipairs({ "/%.%.$", "/%.%.[/?#]" }) do
+    if lower:find(step) then return false end
+  end
   -- a `:` after the host starts a port; "www.a:b@host" would be a user name in front of another host
   for _, tail in ipairs({ "$", "[/?#]", ":%d+$", ":%d+[/?#]" }) do
-    if lower:find("^www%.[%w.-]+" .. tail) then return true end
+    if lower:find("^www%.[%w._-]+" .. tail) then return true end
   end
   return false
 end

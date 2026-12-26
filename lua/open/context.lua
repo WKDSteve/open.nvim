@@ -144,6 +144,20 @@ local function absolute(path)
   return vim.fn.getcwd() .. "/" .. path
 end
 
+---Whether `candidate` is an address that no path is looked for behind. Windows takes `..` out of a name by its text
+---alone: "file://host/x.exe#/../../README.md" is there as a file, while the system gets the address.
+---@internal
+---@param candidate string
+---@return boolean
+local function is_address(candidate)
+  local bare = candidate:gsub("^[%s%c\"'<]+", ""):lower()
+  if not bare:find("^%a[%w+.-]+:") then return false end
+  return bare:find("^file:") ~= nil
+    or bare:find("^url:") ~= nil
+    or bare:find("://", 1, true) ~= nil
+    or bare:find("..", 1, true) ~= nil
+end
+
 ---Try to resolve `candidate` to an existing path, absolute: the literal name first (a file may be called
 ---`$HOME.md`), then with `~` and variables expanded, then relative to the current buffer's directory.
 ---@internal
@@ -154,6 +168,7 @@ end
 ---@return boolean|nil unchecked  true when a path was left out for that
 local function resolve_existing_path(candidate, as_is, unasked)
   if type(candidate) ~= "string" or candidate == "" then return nil end
+  if not as_is and is_address(candidate) then return nil end
 
   local foreign = unasked and require("open.foreign")
   local own = foreign and foreign.own()
@@ -175,7 +190,9 @@ local function resolve_existing_path(candidate, as_is, unasked)
   if there(candidate) then return absolute(candidate) end
   if not as_is then
     local expanded = require("lib.nvim.cross.fs.expand_path")(candidate)
-    if expanded ~= "" and there(expanded) then return absolute(expanded) end
+    if expanded ~= "" and not is_address(expanded) and there(expanded) then
+      return absolute(expanded)
+    end
   end
 
   -- not relative, so there is nothing to look for behind a folder

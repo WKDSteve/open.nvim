@@ -16,6 +16,8 @@ handed on without a look. A `file:` address and a path are judged as below. Ever
 other address (`url:`, `shell:`, `ms-settings:`, `ftp:`, …) is asked about, since
 the system alone decides what it starts; a named browser just shows it. A search of
 the default browser is not asked about: what is opened there is the search address.
+No file is looked for behind an address: `file://host/x.exe#/../../README.md` is an
+address, not the README beside it.
 
 A `file:` address on another computer is asked about first, with the name of the
 computer, and one the system would run instead of showing is asked about, too.

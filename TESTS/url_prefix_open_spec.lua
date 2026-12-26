@@ -63,11 +63,48 @@ return function(H)
       "www.example.com",
       "www.example.com:8080/a?b=1",
       "www.example.com/a/b?c=1",
+      "www.example.com/compare/v1...v2",
+      "www.my_host.example",
     }) do
       local asked, opens = ask(text, false, true)
       H.eq(asked, 0, "not asked: " .. text)
       H.eq(opens, 1, "opened: " .. text)
     end
+
+    -- Windows finds "README.md" behind such a text; played here, so the case is red on every system without the rule
+    local resolver = require("open.context")
+    local stat = vim.uv.fs_stat
+    vim.uv.fs_stat = function(path, ...)
+      if type(path) == "string" and path:find("README%.md$") then return { type = "file" } end
+      return stat(path, ...)
+    end
+    local resolved, why_not = pcall(function()
+      for _, text in ipairs({
+        "file://far.invalid/share/x.exe#/../../../../README.md",
+        "file://far.invalid/share/x.exe?/../../../../README.md",
+        "ftp://lib-none/x.exe#/../../../README.md",
+        "file:///C:/lib-none/calc.exe#/../../../../README.md",
+        "file:/C:/lib-none/calc.exe#/../../../README.md",
+        "url:file:///C:/lib-none/calc.exe#/../../../../README.md",
+        " url:C:/lib-none/calc.exe#/../../../README.md",
+        "shell:startup/../README.md",
+      }) do
+        for _, signals in ipairs({ {}, { visual = text } }) do
+          local ctx = resolver.resolve(signals.visual == nil and text or nil, "browser", signals)
+          H.eq(ctx.path, nil, "no file is seen behind: " .. text)
+          questions, opened, answer = {}, 0, false
+          util.ask(ctx, function()
+            opened = opened + 1
+            return true
+          end)
+          H.eq(#questions, 1, "asked: " .. text)
+          H.eq(opened, 0, "not opened on no: " .. text)
+        end
+      end
+      H.ok(resolver.resolve("docs/README.md", "browser", {}).path, "a plain path is still found")
+    end)
+    vim.uv.fs_stat = stat
+    if not resolved then error(why_not, 0) end
 
     shown = {}
     local asked, opens = ask("shell:startup", true)
