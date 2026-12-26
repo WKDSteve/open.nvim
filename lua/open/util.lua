@@ -133,8 +133,11 @@ function M.ask(ctx, open, computer_only)
     return false
   end
   local file = M.can_ask() and require("lib.nvim.uri").as_file(ctx.text)
+  -- `..` behind a `#` or `?`: lib.nvim looks at the text as a path, where Windows drops what stands before the
+  -- `..`, and sees another file than the one the address names
+  local masked = file and ctx.text:find("[#?].*%.%.") ~= nil
   -- a browser that is started itself shows what it gets
-  if not file and not computer_only and is_address(ctx.text) then
+  if (not file or masked) and not computer_only and is_address(ctx.text) then
     return ask_address(ctx.text, open, warn)
   end
   return ask_program(
