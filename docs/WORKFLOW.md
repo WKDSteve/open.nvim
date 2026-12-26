@@ -14,7 +14,7 @@ the order because it explains the surprises.
 **Target** (1st arg, when omitted) — `open/context.lua`'s `default_target()`:
 1. Current buffer is a tree buffer (netrw, neo-tree, nvim-tree, oil, any
    explorer registered at `lib.nvim.explorer`) → `default_filemanager`.
-2. Otherwise, whichever of `<cfile>` / `<cWORD>` / buffer path is non-empty
+2. Otherwise, the first of `<cfile>` / `<cWORD>` / buffer path that is non-empty
    is checked for a URL-ish prefix (`http(s)://`, `ftp://`, `file://`, `www.`)
    → `default_browser`.
 3. Anything else → `default_filemanager`.
@@ -195,7 +195,7 @@ repeatedly, two config surfaces exist specifically so you don't have to
 retype it:
 
 - `opts.keymaps` for a *fixed* invocation (`open_default` plus
-  `open_<handler key>` for any registered handler — no per-scope keymap
+  `open_<handler key>` for any registered handler except `default` — no per-scope keymap
   generation, so a keymap for `:Open split zshrc` specifically still needs a
   plain `vim.keymap.set` yourself).
 - `opts.keywords` for a scope you use across *multiple* targets — a keyword

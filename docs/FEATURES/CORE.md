@@ -97,14 +97,15 @@ about `:Open split` and `:Open terminal` having no keymap option). Before
 this it was a hardcoded three — `open_default`, `open_browser`,
 `open_manager` — which is exactly why six perfectly ordinary targets had no
 option: the list had not grown with the handlers. Now `open_<handler key>`
-works for every registered handler, a `custom_handlers` one included.
+works for every registered handler except `default`, a `custom_handlers` one
+included.
 
 Reading the live registry rather than a static list also means a target
 switched off via `opts.handlers` is rejected here, instead of being mapped to
 a command that would fail at press time. `open_manager` stays as a historical
 alias of `open_filemanager`; `open_default` keeps meaning the bare `:Open`
-even though the registry has its own `default` handler, since both end up at
-the same context-aware handler anyway.
+even though the registry has its own `default` handler, which therefore has no
+keymap key (map `:Open default` yourself).
 
 Registration goes through `lib.nvim.bindings.keymap` rather than `vim.keymap.set`
 directly, so a bad lhs is reported against the real call site. The `desc` is
