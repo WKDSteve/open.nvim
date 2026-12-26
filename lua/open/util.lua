@@ -54,12 +54,51 @@ local function is_web(text)
   local lower = text:lower()
   if lower:find("^https?://") or lower:find("^mailto:") then return true end
   if lower:find("\\", 1, true) or lower:find("..", 1, true) then return false end
-  return (lower:find("^www%.[%w.-]+$") or lower:find("^www%.[%w.-]+[/:?#]")) ~= nil
+  -- a `:` after the host starts a port; "www.a:b@host" would be a user name in front of another host
+  for _, tail in ipairs({ "$", "[/?#]", ":%d+$", ":%d+[/?#]" }) do
+    if lower:find("^www%.[%w.-]+" .. tail) then return true end
+  end
+  return false
+end
+
+---Whether the system would route `text` by a scheme (`shell:`, `url:`, `ftp:`; one letter is a drive) or as a `www.`
+---address. Blanks and quotes in front of it change nothing about that.
+---@param text string
+---@return boolean
+local function is_address(text)
+  local bare = text:gsub("^[%s%c\"'<]+", ""):lower()
+  return bare:find("^%a[%w+.-]+:") ~= nil or bare:find("^www%.") ~= nil
+end
+
+---Ask before the system gets an address nobody here can judge: what runs for `shell:` or `ms-settings:` is its own
+---decision. lib.nvim's `ask_program` passes such an address through.
+---@param address string
+---@param open fun(): boolean
+---@param warn fun(message: string)
+---@return boolean|nil ok  nil while the question is open; false when nobody can be asked
+local function ask_address(address, open, warn)
+  local shown = vim.fn.strtrans(address)
+  if #vim.api.nvim_list_uis() == 0 then
+    warn("not opened, nobody can be asked: " .. shown)
+    return false
+  end
+  require("lib.nvim.ui.dialog").yesno(
+    ("The system decides what opens this address, and it may start a program:\n%s\nOpen it?"):format(
+      shown
+    ),
+    "open",
+    function(answer)
+      if answer then open() end
+    end,
+    { unprompted = true, kind = "warn", title = "Address" }
+  )
+  return nil
 end
 
 ---Call `open`, after the questions about what `ctx` names: is it on another computer, and is it a program the system
----would run. A web or mail address is not asked about. Asked is every other text that is handed on, whatever its form
----(`file:`, `url:`, `ftp:`, ...), and a file on disk that the text of a buffer names.
+---would run. A web or mail address is not asked about. A `file:` address and a path are judged by lib.nvim's
+---`ask_program`, as is a file on disk that the text of a buffer names; every other address (`url:`, `shell:`, `ftp:`,
+---...) is asked about here.
 ---@param ctx OpenNvim.Context
 ---@param open fun(): boolean
 ---@param computer_only boolean|nil  A browser gets it, which shows a file and runs none
@@ -88,6 +127,11 @@ function M.ask(ctx, open, computer_only)
   if why == "contains a control character" then
     warn("not opened, the link contains a control character: " .. vim.fn.strtrans(ctx.text))
     return false
+  end
+  local file = M.can_ask() and require("lib.nvim.uri").as_file(ctx.text)
+  -- a browser that is started itself shows what it gets
+  if not file and not computer_only and is_address(ctx.text) then
+    return ask_address(ctx.text, open, warn)
   end
   return ask_program(
     ctx.text,

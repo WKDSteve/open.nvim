@@ -376,9 +376,10 @@ function M.open(lk)
     return
   end
 
+  -- from_buffer: a document named it, so a program is asked about where `open_file` hands it to the system
   registry.dispatch(
     conf.open_file or "split",
-    { text = path, is_url = false, is_path = true, path = path }
+    { text = path, is_url = false, is_path = true, path = path, from_buffer = true }
   )
 
   if frag then

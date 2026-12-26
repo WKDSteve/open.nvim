@@ -41,6 +41,8 @@ end
 ---@param plat OpenNvim.Platform
 ---@return string[]
 local function default_browser_cmd(url, plat)
+  -- the protocol handler reads no escaped quote: it would end the argument there
+  url = url:gsub('"', "%%22")
   -- The protocol handler, as lib.nvim's open_default does: no cmd.exe re-tokenizing in between, and not
   -- explorer.exe, which takes a URL with `?`, `&` or `%xx` for a folder and opens Documents instead.
   local handler = { "rundll32.exe", "url.dll,FileProtocolHandler", url }

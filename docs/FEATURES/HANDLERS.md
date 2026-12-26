@@ -12,9 +12,10 @@ translation) lives in `lib.nvim.cross.open_default`, shared rather than
 duplicated in this plugin.
 
 Only a web or mail address (`http://`, `https://`, `mailto:`, `www.host`) is
-handed on without a look. Every other address goes through the same questions as a
-`file:` one, whatever stands in front of it (`url:`, `ftp:`, …). A search of the
-default browser is not asked about: what is opened there is the search address.
+handed on without a look. A `file:` address and a path are judged as below. Every
+other address (`url:`, `shell:`, `ms-settings:`, `ftp:`, …) is asked about, since
+the system alone decides what it starts; a named browser just shows it. A search of
+the default browser is not asked about: what is opened there is the search address.
 
 A `file:` address on another computer is asked about first, with the name of the
 computer, and one the system would run instead of showing is asked about, too.
