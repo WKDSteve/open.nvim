@@ -834,8 +834,9 @@ The same picker from Lua: >lua
 Browser", "Reveal in File Manager", "Open in Terminal", "List Links Here") in
 the context-menu entry shape, built with ui.nvim's `ui.contextmenu`. ui.nvim's
 right-click menu shows them as an "Open" fly-out; other hosts can use them
-directly. Without ui.nvim, or with `menu.enable = false`, there are no
-entries. >lua
+directly. Entries offered in Visual mode act on that selection, although Visual
+mode is over when one runs. Without ui.nvim, or with `menu.enable = false`,
+there are no entries. >lua
 
   require("open.integrations.menu").items()     -- list of entries
   require("open.integrations.menu").submenu()   -- one nested "Open" entry

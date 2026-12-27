@@ -100,10 +100,18 @@ function M.items(_opts)
       return registry.get(key:lower()) ~= nil
     end
 
+    -- An entry runs after the menu has closed, and Visual mode is over by then: a selection it was offered for is
+    -- kept, else the word under the cursor is opened in its place. Without one `open()` looks again.
+    local kept = signals.visual and signals or nil
+    ---@param target string
+    local function open(target)
+      require("open").open(target, nil, kept and { signals = context.asked(kept) } or nil)
+    end
+
     cm.group(
       out,
       cm.entry(has(default_target) and default_ctx ~= nil, "Open", function()
-        require("open").open(default_target)
+        open(default_target)
       end, keymaps.open_default, { icon = icon.open })
     )
 
@@ -113,7 +121,7 @@ function M.items(_opts)
         has(cfg.default_browser) and browser_ctx ~= nil and browser_ctx.is_url,
         "Open in Browser",
         function()
-          require("open").open(cfg.default_browser)
+          open(cfg.default_browser)
         end,
         keymaps.open_browser,
         { icon = icon.browser }
@@ -122,7 +130,7 @@ function M.items(_opts)
         has(cfg.default_filemanager) and (signals.unchecked or (fm_ctx ~= nil and fm_ctx.is_path)),
         "Reveal in File Manager",
         function()
-          require("open").open(cfg.default_filemanager)
+          open(cfg.default_filemanager)
         end,
         keymaps.open_manager,
         { icon = icon.manager }
@@ -131,7 +139,7 @@ function M.items(_opts)
         has("terminal") and (signals.unchecked or (term_ctx ~= nil and term_ctx.is_path)),
         "Open in Terminal",
         function()
-          require("open").open("terminal")
+          open("terminal")
         end,
         nil,
         { icon = icon.terminal }

@@ -138,7 +138,9 @@ Reveal in File Manager, Open in Terminal, List Links Here — in the context-men
 the same `open.context` resolution `:Open` itself uses: "Open in Browser"
 only appears when the resolved target is a URL, "Reveal in File Manager" /
 "Open in Terminal" only when it resolves to an existing path, or names one on
-another computer, which is looked at only once it is chosen. open.nvim has
+another computer, which is looked at only once it is chosen. Entries offered in
+Visual mode act on that selection, although Visual mode is over when one runs.
+open.nvim has
 no dependency on `menu` and never opens a context menu itself — a host
 (typically your own `<RightMouse>` dispatcher) composes the entries into
 its own menu.
