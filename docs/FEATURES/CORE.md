@@ -14,6 +14,11 @@ handler when that text looks like a URL, else the configured file-manager
 handler. What that handler then receives depends on the handler: see
 [`docs/WORKFLOW.md`](../WORKFLOW.md#what-bare-open-actually-resolves-to).
 
+A relative path taken from the text of a buffer (`<cfile>`, `<cWORD>`, the
+visual selection) is looked for in the folder of that buffer's file first, then
+in the cwd, as it is written from where the file is. One typed as the scope is
+looked for in the cwd first.
+
 - **Module:** `open/context.lua` (`gather`, `resolve`, `default_target`),
   `open/init.lua` (`M.open`)
 - **Usercmds:** [`../BINDINGS.md#usrcmds`](../BINDINGS.md#usrcmds)

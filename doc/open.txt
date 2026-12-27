@@ -362,6 +362,9 @@ The second argument controls what text is passed to the handler.
   A URL in quotes, brackets or a markdown link under the cursor is taken out of
   its wrapping (not for notepad/editor). The visual selection is the one of
   the running Visual mode, several lines joined with a newline.
+  A relative path from the text of a buffer (cfile, cWORD, the selection) is
+  looked for in the folder of the buffer's file first, then in the cwd. One you
+  type as the scope is looked for in the cwd first.
 
 Examples using keywords: >
 

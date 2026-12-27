@@ -161,14 +161,17 @@ local function is_address(candidate)
 end
 
 ---Try to resolve `candidate` to an existing path, absolute: the literal name first (a file may be called
----`$HOME.md`), then with `~` and variables expanded, then relative to the current buffer's directory.
+---`$HOME.md`), then with `~` and variables expanded, then relative to the current buffer's directory. A relative name
+---that the text of a buffer holds (`from_text`) is looked for in that directory before all of this: it is written from
+---where the buffer's file is, and the cwd may hold another file of that name.
 ---@internal
 ---@param candidate string|nil
 ---@param as_is boolean|nil  the name is a finished path (a buffer, the cwd, `path=` once resolved): nothing to expand
 ---@param unasked boolean|nil  nobody asked for this path: one on another computer is not looked at (`open.foreign`)
+---@param from_text boolean|nil  the name stands in the text of the current buffer
 ---@return string|nil
 ---@return boolean|nil unchecked  true when a path was left out for that
-local function resolve_existing_path(candidate, as_is, unasked)
+local function resolve_existing_path(candidate, as_is, unasked, from_text)
   if type(candidate) ~= "string" or candidate == "" then return nil end
   if not as_is and is_address(candidate) then return nil end
 
@@ -182,6 +185,25 @@ local function resolve_existing_path(candidate, as_is, unasked)
       return false
     end
     return vim.uv.fs_stat(path) ~= nil
+  end
+
+  ---The name in the folder of the current buffer's file, when it is there.
+  ---@return string|nil
+  local function beside()
+    -- `:p` looks at the file, too
+    local hidden = foreign and foreign.elsewhere(vim.api.nvim_buf_get_name(0), own)
+    local bufdir = hidden and "" or vim.fn.expand("%:p:h")
+    if bufdir == "" then return nil end
+    local sep = package.config:sub(1, 1)
+    local joined = bufdir:gsub("[/\\]$", "") .. sep .. candidate
+    if there(joined) then return joined end
+    return nil
+  end
+
+  local beside_first = from_text and not (candidate:find("^[/\\]") or candidate:find("^%a:"))
+  if beside_first then
+    local found = beside()
+    if found then return found end
   end
 
   -- lib.nvim.cross.fs.expand_path, not vim.fn.expand(): `candidate` is
@@ -200,13 +222,9 @@ local function resolve_existing_path(candidate, as_is, unasked)
   -- not relative, so there is nothing to look for behind a folder
   if unchecked then return nil, true end
 
-  -- `:p` looks at the file, too
-  local hidden = foreign and foreign.elsewhere(vim.api.nvim_buf_get_name(0), own)
-  local bufdir = hidden and "" or vim.fn.expand("%:p:h")
-  if bufdir ~= "" then
-    local sep = package.config:sub(1, 1)
-    local joined = bufdir:gsub("[/\\]$", "") .. sep .. candidate
-    if there(joined) then return joined end
+  if not beside_first then
+    local found = beside()
+    if found then return found end
   end
 
   return nil, unchecked
@@ -389,7 +407,8 @@ function M.gather(opts)
 
   local cfile = at_cursor("<cfile>")
   signals.cfile = (cfile ~= "" and cfile) or nil
-  signals.cfile_path, signals.unchecked = resolve_existing_path(signals.cfile, nil, signals.unasked)
+  signals.cfile_path, signals.unchecked =
+    resolve_existing_path(signals.cfile, nil, signals.unasked, true)
 
   local cword = at_cursor("<cWORD>")
   signals.cword = (cword ~= "" and cword) or nil
@@ -428,7 +447,7 @@ function M.asked(signals)
   asked.unasked = nil
   if signals.unchecked then
     asked.unchecked = nil
-    asked.cfile_path = resolve_existing_path(signals.cfile)
+    asked.cfile_path = resolve_existing_path(signals.cfile, nil, nil, true)
   end
   return asked
 end
@@ -597,7 +616,7 @@ function M.resolve(arg, target, signals)
   end
 
   -- a tree and the buffer itself are open already: only the text of a buffer can name what nobody asked for
-  local path = resolve_existing_path(text, names_file, signals.unasked and from_buffer)
+  local path = resolve_existing_path(text, names_file, signals.unasked and from_buffer, from_buffer)
   local ctx = {
     text = text,
     is_url = looks_like_url(text),
