@@ -47,7 +47,7 @@ Two command families, both built via
 | `cfile` | `<cfile>` text under the cursor |
 | `cwd` | Neovim's current working directory |
 | `git` | Nearest Git root (nearest ancestor of the cwd with a `.git`) |
-| `path=<path>` | Literal path (supports file completion after `path=`) |
+| `path=<path>` | Literal path (supports file completion after `path=`). `~` and variables are expanded, but not in an address (`https:`, `mailto:`, `www.`) |
 | `<keyword>` | Named scope keyword (see [docs/keywords.md](keywords.md)) |
 | `<text>` | Any other text is used verbatim |
 

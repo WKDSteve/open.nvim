@@ -19,6 +19,16 @@ return function(H)
       "elsewhere/y",
       "else it is expanded"
     )
+
+    -- an address keeps its text: the value of a variable must not leave with it
+    for _, url in ipairs({
+      "https://host.example/?t=$OPEN_NVIM_SPEC",
+      "HTTPS://host.example/?t=%OPEN_NVIM_SPEC%",
+      "mailto:a@host.example?body=$OPEN_NVIM_SPEC",
+      "www.host.example/${OPEN_NVIM_SPEC}",
+    }) do
+      H.eq(context.resolve("path=" .. url, "browser", {}).text, url)
+    end
     vim.env.OPEN_NVIM_SPEC = nil
   end)
 end

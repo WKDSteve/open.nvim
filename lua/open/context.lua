@@ -515,8 +515,11 @@ function M.resolve(arg, target, signals)
       text = resolve_git_root()
     elseif arg:sub(1, 5) == "path=" then
       -- a file of exactly that name first, as in resolve_existing_path: `$` and `%` are ordinary characters in one
+      -- An address goes out as it stands: the value of a variable a text names must not get into it. One letter is a
+      -- drive.
       local literal = arg:sub(6)
-      text = vim.uv.fs_stat(literal) and literal
+      local address = literal:find("^%a[%w+.-]+:") or literal:lower():find("^www%.")
+      text = (address or vim.uv.fs_stat(literal)) and literal
         or require("lib.nvim.cross.fs.expand_path")(literal)
     else
       -- Check named scope keywords before falling back to verbatim text.
