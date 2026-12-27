@@ -166,6 +166,47 @@ return function(H)
     if not ok then error(err, 0) end
   end
 
+  -- pwsh_profile: an umlaut in the path arrives as UTF-8 --------------------
+  do
+    local util = require("open.util")
+    local orig_mod = package.loaded["open.keywords"]
+    local orig_system, orig_exe, orig_program = vim.system, vim.fn.executable, util.system_program
+    package.loaded["open.keywords"] = nil -- a fresh capture cache
+
+    local utf8 = "C:\\Users\\J\195\188rgen\\profile.ps1"
+    -- no PowerShell is started. The stand-in answers as it does: in the console's code page (CP850, where the umlaut
+    -- is the byte 129) unless the command writes the bytes of UTF-8 itself
+    vim.system = function(argv)
+      local script = argv[#argv]
+      local as_utf8 = script:find("UTF8.GetBytes", 1, true)
+        and script:find("OpenStandardOutput", 1, true)
+      return {
+        wait = function()
+          return {
+            code = 0,
+            signal = 0,
+            stdout = as_utf8 and utf8 or (utf8:gsub("\195\188", "\129")),
+          }
+        end,
+      }
+    end
+    vim.fn.executable = function()
+      return 1
+    end
+    util.system_program = function(name)
+      return name
+    end
+
+    local ok, result = pcall(function()
+      return require("open.keywords").builtin().pwsh_profile()
+    end)
+
+    package.loaded["open.keywords"] = orig_mod
+    vim.system, vim.fn.executable, util.system_program = orig_system, orig_exe, orig_program
+    H.ok(ok, tostring(result))
+    H.eq(result, utf8, "the path of the profile is not mangled")
+  end
+
   -- resolve_pip_conf (Windows): an unset APPDATA does not throw (LUA-16) -----
   -- vim.fn.getenv() returns vim.NIL (userdata) for an unset variable, not
   -- Lua nil, so a bare `or ""` guard on it never fires.
