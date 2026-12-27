@@ -101,7 +101,11 @@ local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token
     if planted then
       return nil, "not started: `start` would run " .. planted .. " of the current folder"
     end
-    local cmd = plat.is_win and util.system_program("cmd.exe") or "cmd.exe"
+    local cmd = "cmd.exe"
+    if plat.is_win then
+      cmd = util.system_program(cmd)
+      if not cmd then return nil, "cmd.exe not found" end
+    end
     return { cmd, "/C", "start", name, util.cmd_escape_unquoted(url) }, nil, true
   end
 

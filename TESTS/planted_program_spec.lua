@@ -7,6 +7,7 @@ return function(H)
   require("open").setup({})
   local platform = require("open.platform")
   local registry = require("open.registry")
+  local util = require("open.util")
   local windows_host = vim.fn.has("win32") == 1
 
   H.tmpdir(function(dir)
@@ -16,6 +17,7 @@ return function(H)
       executable = vim.fn.executable,
       getenv = vim.uv.os_getenv,
       cwd = vim.fn.getcwd(),
+      system_program = util.system_program,
     }
     for _, name in ipairs({ "rundll32.exe", "notepad.exe", "chrome.exe", "firefox.cmd", "git.exe" }) do
       H.write(dir .. "/" .. name, "")
@@ -47,6 +49,15 @@ return function(H)
       H.eq(#seen, 1, "one start")
       H.eq(seen[1][1]:match("[^/\\]+$"):lower(), "cmd.exe", "through cmd.exe")
 
+      -- no cmd.exe to be found: never the bare name, which the folder could answer
+      local found = util.system_program
+      util.system_program = function()
+        return nil
+      end
+      H.falsy(registry.dispatch("edge", ctx), "no cmd.exe found")
+      H.eq(#seen, 1, "the bare name is not started")
+      util.system_program = found
+
       ---A full path that is not one into the project.
       local function of_the_system(program, label)
         local path = program:gsub("\\", "/")
@@ -69,7 +80,7 @@ return function(H)
     end)
 
     platform.get, vim.fn.exepath, vim.fn.executable = real.get, real.exepath, real.executable
-    vim.uv.os_getenv = real.getenv
+    vim.uv.os_getenv, util.system_program = real.getenv, real.system_program
     vim.uv.chdir(real.cwd)
     if not ok then error(err, 0) end
   end)
