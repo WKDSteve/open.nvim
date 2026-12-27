@@ -207,6 +207,50 @@ return function(H)
     H.eq(result, utf8, "the path of the profile is not mangled")
   end
 
+  -- on Windows nushell and Alacritty read below %APPDATA%, not ~/.config --------
+  do
+    local platform_mod = require("open.platform")
+    local orig_get, orig_appdata, orig_xdg =
+      platform_mod.get, vim.env.APPDATA, vim.env.XDG_CONFIG_HOME
+
+    local ok, err = pcall(H.tmpdir, function(dir)
+      local is_win = true
+      platform_mod.get = function()
+        return { is_win = is_win }
+      end
+      vim.env.APPDATA, vim.env.XDG_CONFIG_HOME = dir, nil
+
+      local function path(value)
+        return (value:gsub("\\", "/"))
+      end
+
+      local kw = keywords.builtin()
+      H.eq(path(kw.nushell_config), dir .. "/nushell/config.nu", "nushell")
+      H.eq(
+        path(kw.alacritty_conf()),
+        dir .. "/alacritty/alacritty.toml",
+        "alacritty, with no file yet: the .toml is the one to write"
+      )
+      H.write(dir .. "/alacritty/alacritty.yml", "")
+      H.eq(path(kw.alacritty_conf()), dir .. "/alacritty/alacritty.yml", "alacritty, an old .yml")
+
+      vim.env.XDG_CONFIG_HOME = "C:/xdg"
+      kw = keywords.builtin()
+      H.eq(kw.nushell_config, "C:/xdg/nushell/config.nu", "nushell reads $XDG_CONFIG_HOME when set")
+      H.eq(path(kw.alacritty_conf()), dir .. "/alacritty/alacritty.yml", "alacritty does not")
+
+      is_win, vim.env.XDG_CONFIG_HOME = false, nil
+      H.contains(
+        path(keywords.builtin().nushell_config),
+        "/.config/nushell/config.nu",
+        "elsewhere it stays ~/.config"
+      )
+    end)
+
+    platform_mod.get, vim.env.APPDATA, vim.env.XDG_CONFIG_HOME = orig_get, orig_appdata, orig_xdg
+    if not ok then error(err, 0) end
+  end
+
   -- resolve_pip_conf (Windows): an unset APPDATA does not throw (LUA-16) -----
   -- vim.fn.getenv() returns vim.NIL (userdata) for an unset variable, not
   -- Lua nil, so a bare `or ""` guard on it never fires.

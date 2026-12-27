@@ -33,16 +33,30 @@ local function expand(p)
   return require("lib.nvim.cross.fs.expand_path")(p)
 end
 
----Path below the user's config directory: `$XDG_CONFIG_HOME` when it is set (absolute, as its spec asks), else
----`~/.config`.
+---`$XDG_CONFIG_HOME` when it is set and absolute, as its spec asks.
+---@internal
+---@return string|nil
+local function xdg_config_home()
+  local base = vim.env.XDG_CONFIG_HOME
+  if base and (base:match("^/") or base:match("^%a:[/\\]")) then return base end
+  return nil
+end
+
+---Path below the user's config directory: `$XDG_CONFIG_HOME`, else `~/.config`.
 ---@internal
 ---@param rel string
 ---@return string
 local function config_path(rel)
-  local base = vim.env.XDG_CONFIG_HOME
-  if not base or not (base:match("^/") or base:match("^%a:[/\\]")) then
-    base = expand("~/.config")
-  end
+  return (xdg_config_home() or expand("~/.config")) .. "/" .. rel
+end
+
+---Path below the roaming application data of Windows.
+---@internal
+---@param rel string
+---@return string
+local function appdata_path(rel)
+  local base = vim.env.APPDATA
+  if not base or base == "" then base = expand("~/AppData/Roaming") end
   return base .. "/" .. rel
 end
 
@@ -166,9 +180,15 @@ local function resolve_wezterm_conf()
 end
 
 ---Resolve Alacritty's config path (`.toml` preferred, `.yml` fallback).
+---On Windows it reads below `%APPDATA%` alone.
 ---@internal
 ---@return string|nil
 local function resolve_alacritty_conf()
+  if require("open.platform").get().is_win then
+    local toml = appdata_path("alacritty/alacritty.toml")
+    -- `toml` once more: with neither there, it is the one to write
+    return first_existing({ toml, appdata_path("alacritty/alacritty.yml"), toml })
+  end
   return first_existing({
     config_path("alacritty/alacritty.toml"),
     config_path("alacritty/alacritty.yml"),
@@ -259,7 +279,10 @@ function M.builtin()
   kw.bash_profile = expand("~/.bash_profile")
   kw.profile = expand("~/.profile") -- POSIX sh / many Linux distros
   kw.fish_config = config_path("fish/config.fish")
-  kw.nushell_config = config_path("nushell/config.nu")
+  -- on Windows nushell reads below `%APPDATA%`, unless `$XDG_CONFIG_HOME` says otherwise
+  kw.nushell_config = (platform.is_win and not xdg_config_home())
+      and appdata_path("nushell/config.nu")
+    or config_path("nushell/config.nu")
 
   -- ── Editor / IDE ──────────────────────────────────────────────────────────
   kw.nvim_init = resolve_nvim_init -- init.lua or init.vim

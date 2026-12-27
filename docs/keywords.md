@@ -6,7 +6,9 @@ argument to any handler: `:Open <handler> <keyword>`.
 All keywords support tab-completion.
 
 `~/.config` below stands for `$XDG_CONFIG_HOME` when that is set (except for
-starship, which does not read it); `nvim_init` is `stdpath("config")`.
+starship, which does not read it); `nvim_init` is `stdpath("config")`. On
+Windows nushell and Alacritty read below `%APPDATA%`, and the keywords name the
+files there.
 
 ## Table of content
 
@@ -30,7 +32,7 @@ starship, which does not read it); `nvim_init` is `stdpath("config")`.
 | `bash_profile` | `~/.bash_profile` |
 | `profile` | `~/.profile` |
 | `fish_config` | `~/.config/fish/config.fish` |
-| `nushell_config` | `~/.config/nushell/config.nu` |
+| `nushell_config` | `~/.config/nushell/config.nu` · `%APPDATA%\nushell\config.nu` (Win, unless `$XDG_CONFIG_HOME` is set) |
 
 ## Editor / IDE
 
@@ -46,7 +48,7 @@ starship, which does not read it); `nvim_init` is `stdpath("config")`.
 | `tmux_conf` | `~/.config/tmux/tmux.conf` or `~/.tmux.conf` |
 | `wezterm_conf` | `~/.config/wezterm/wezterm.lua` or `~/.wezterm.lua` |
 | `kitty_conf` | `~/.config/kitty/kitty.conf` |
-| `alacritty_conf` | `.toml` preferred, `.yml` fallback |
+| `alacritty_conf` | `.toml` preferred, `.yml` fallback; `%APPDATA%\alacritty\` on Windows |
 | `starship_conf` | `~/.config/starship.toml` |
 
 ## Git
