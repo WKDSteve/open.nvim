@@ -175,8 +175,8 @@ local function resolve_existing_path(candidate, as_is, unasked, from_text)
   if type(candidate) ~= "string" or candidate == "" then return nil end
   if not as_is and is_address(candidate) then return nil end
 
-  local foreign = unasked and require("open.foreign")
-  local own = foreign and foreign.own()
+  local foreign = unasked and require("open.foreign") or nil
+  local own = foreign and foreign.own() or {}
   local unchecked
   -- each spelling is asked about as it is looked at: a variable, or the folder in front, can make another computer of it
   local function there(path)
@@ -243,7 +243,7 @@ local function resolve_git_root()
   -- only issues stat() calls. `.git` matches both the directory and the gitfile
   -- form used by worktrees and submodules. Not vim.fs.find: it puts a variable's
   -- value in for a directory called `$NAME` and walks up from another one.
-  local dir = vim.fn.getcwd():gsub("\\", "/")
+  local dir = vim.fn.getcwd():gsub("\\", "/") ---@type string|nil
   while dir do
     if vim.uv.fs_stat((dir:gsub("/$", "")) .. "/.git") then return dir end
     local parent = vim.fs.dirname(dir)
@@ -368,7 +368,7 @@ end
 ---@return string
 local function at_cursor(what)
   local ok, text = pcall(vim.fn.expand, what)
-  return ok and text or ""
+  return ok and type(text) == "string" and text or ""
 end
 
 -- ---------------------------------------------------------------------------

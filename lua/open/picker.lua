@@ -19,7 +19,7 @@ local M = {}
 ---@param candidates string[]        Handler keys to choose from.
 ---@param scope      string|nil      Scope token to resolve against the choice.
 ---@param signals    OpenNvim.Signals  Pre-gathered signals (not re-read).
----@param opts       { host_asked?: boolean }|nil  As for `open.open()`.
+---@param opts       OpenNvim.OpenOpts|nil  As for `open.open()`.
 function M.select(candidates, scope, signals, opts)
   local context = require("open.context")
   local registry = require("open.registry")

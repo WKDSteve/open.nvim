@@ -235,7 +235,8 @@ function M.display_target(lk, folders)
   if lk.is_url then return lk.target end
   local cwd = vim.fs.normalize(vim.fn.getcwd(), { expand_env = false })
   local t = vim.fs.normalize(lk.target, { expand_env = false })
-  if below(t, cwd) then return below(t, cwd) end
+  local plain = below(t, cwd)
+  if plain then return plain end
   if lk.unchecked then return t end
 
   folders = folders or {}

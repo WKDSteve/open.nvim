@@ -92,7 +92,8 @@ end
 ---@return string|nil err
 ---@return boolean|nil unsure  the browser was not found: what `start` makes of its name is up to the system
 local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token)
-  local tokens = type(win_token) == "table" and win_token or { win_token }
+  local tokens = win_token
+  if type(tokens) == "string" then tokens = { tokens } end
 
   ---`cmd.exe /C start <name>`, for a browser that is not found. `start` knows the last of the names.
   local function start()
@@ -101,9 +102,9 @@ local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token
     if planted then
       return nil, "not started: `start` would run " .. planted .. " of the current folder"
     end
-    local cmd = "cmd.exe"
+    local cmd = "cmd.exe" ---@type string|nil
     if plat.is_win then
-      cmd = util.system_program(cmd)
+      cmd = util.system_program("cmd.exe")
       if not cmd then return nil, "cmd.exe not found" end
     end
     return { cmd, "/C", "start", name, util.cmd_escape_unquoted(url) }, nil, true
