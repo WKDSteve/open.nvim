@@ -41,12 +41,12 @@ local function to_url(ctx)
   if ctx.is_path then return require("lib.nvim.uri").from_fname(util.target_path(ctx)) end
 
   if ctx.names_file then
-    notify.warn((ctx.is_buffer and "file is not saved: " or "no such file: ") .. text)
+    notify.warn((ctx.is_buffer and "file is not saved: " or "no such file: ") .. util.redact(text))
     return nil
   end
 
   -- `KEY=postgres://user:secret@host`: not an address by itself, and nothing to send to a search engine
-  if text:find("://[^/%s?#]*@") then
+  if util.redact(text) ~= text then
     notify.warn("not searched: the text holds an address with a user name or password")
     return nil
   end
@@ -170,9 +170,9 @@ local function make_named_handler(key, desc, linux_candidates, mac_app, win_toke
       return ask_address(ctx, function()
         local ok, run_err = util.run_detached(cmd, key)
         if ok then
-          notify.info("[" .. key .. "] " .. url)
+          notify.info("[" .. key .. "] " .. util.redact(url))
         else
-          notify.error(run_err or ("[" .. key .. "] could not launch the browser"))
+          notify.error(util.redact(run_err or ("[" .. key .. "] could not launch the browser")))
         end
         return ok
       end, not unsure)
@@ -199,9 +199,9 @@ function M.register_all(register_fn)
         end
         local ok, err = util.run_detached(cmd, "browser")
         if ok then
-          notify.info(url)
+          notify.info(util.redact(url))
         else
-          notify.error(err or "could not launch the default browser")
+          notify.error(util.redact(err or "could not launch the default browser"))
         end
         return ok
       end
@@ -280,7 +280,7 @@ function M.register_all(register_fn)
       return ask_address(ctx, function()
         local ok, err = util.run_detached({ "open", "-a", "Safari", url }, "safari")
         if ok then
-          notify.info(url)
+          notify.info(util.redact(url))
         else
           notify.error(err or "could not launch Safari")
         end

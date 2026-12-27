@@ -15,6 +15,7 @@
 --- never dead-ends.
 
 local notify = require("lib.nvim.notify").create("[open.image]")
+local util = require("open.util")
 
 local M = {}
 
@@ -35,15 +36,17 @@ local function show(ctx)
     notify.info("images.nvim not installed — opening in the system application")
   end
 
-  local missing = require("open.util").missing_path(ctx)
+  local missing = util.missing_path(ctx)
   if missing then
     notify.error("Path does not exist: " .. missing)
     return false
   end
 
-  return require("open.util").ask(ctx, function()
+  return util.ask(ctx, function()
     local opened, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
-    if not opened then notify.error(err or ("Cannot determine how to open: " .. ctx.text)) end
+    if not opened then
+      notify.error(util.redact(err or ("Cannot determine how to open: " .. ctx.text)))
+    end
     return opened
   end)
 end
@@ -55,7 +58,7 @@ end
 local function run(ctx)
   if ctx.path then return show(ctx) end
   -- drawing reads the file, so the computer is asked about before that; a program only matters to the system
-  return require("open.util").ask(ctx, function()
+  return util.ask(ctx, function()
     return show(vim.tbl_extend("force", ctx, { host_asked = true }))
   end, true)
 end

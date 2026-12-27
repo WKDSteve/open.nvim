@@ -61,7 +61,7 @@ message says so and the empty buffer cannot be written (`buftype` is
 `:Open browser` opens the target in the system default browser; plain text
 that isn't a URL becomes a Google search query instead of failing. An address of
 any scheme (`mailto:`, `ssh://`, `postgres://`, …) is never searched for, and a
-text holding one with a user name or password is not sent anywhere. Six
+text holding one with a user name or password is not sent anywhere. Messages show `***` in place of such a name and password. Six
 named handlers (`chrome`, `chromium`, `firefox`, `edge`, `brave`, `opera`)
 target a specific browser instead of whatever's set as default, and
 `safari` is registered but refuses to run outside macOS. `chromium` takes

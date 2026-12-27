@@ -41,7 +41,7 @@ function M.register_all(register_fn)
 
       local path = target_path(ctx)
       if path == "" then
-        notify.error("Cannot resolve path: " .. ctx.text)
+        notify.error("Cannot resolve path: " .. require("open.util").redact(ctx.text))
         return false
       end
 

@@ -11,6 +11,7 @@
 --- WSL→Windows path translation via wslpath).
 
 local notify = require("lib.nvim.notify").create("[open.default]")
+local util = require("open.util")
 
 local M = {}
 
@@ -19,18 +20,18 @@ local M = {}
 ---@param ctx OpenNvim.Context
 ---@return boolean|nil
 local function run(ctx)
-  local missing = require("open.util").missing_path(ctx)
+  local missing = util.missing_path(ctx)
   if missing then
     notify.error("Path does not exist: " .. missing)
     return false
   end
 
-  return require("open.util").ask(ctx, function()
+  return util.ask(ctx, function()
     local ok, err = require("lib.nvim.cross.open_default")(ctx.path or ctx.text)
     if ok then
-      notify.info(ctx.text)
+      notify.info(util.redact(ctx.text))
     else
-      notify.error(err or ("Cannot determine how to open: " .. ctx.text))
+      notify.error(util.redact(err or ("Cannot determine how to open: " .. ctx.text)))
     end
     return ok
   end)

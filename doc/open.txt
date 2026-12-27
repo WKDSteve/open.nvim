@@ -406,6 +406,7 @@ browser ~
   An address of any scheme (`mailto:`, `ssh://`, `postgres://`, ...) is never
   searched for, it is opened as below; a text that holds such an address with a
   user name or password (`KEY=postgres://u:secret@host`) is not sent anywhere.
+  Messages show `***` in place of such a name and password.
   Local file paths are wrapped in a `file://` scheme.
   A `file://` link to a program (`.exe`, `.bat`, `.lnk`, `.js`, …) or to
   another computer is asked about first, and so is a program file that the

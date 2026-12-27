@@ -73,6 +73,29 @@ function M.is_link(text)
   return text:find("^%a[%w+.-]+://%S") ~= nil or text:lower():find("^mailto:%S") ~= nil
 end
 
+---`text` as it may be shown in a message: the user name and password of an address become `***`. What differs from
+---`text` holds such a thing.
+---@param text string
+---@return string
+function M.redact(text)
+  -- `scheme://user:pass@host`, a `/` in the password included, and `scheme://token@host`
+  local shown = text:gsub("(://)([^%s/@]*:)([^%s]-@)", function(scheme, _, rest)
+    -- `host:8080/@scope` is a port and a path: nothing to hide
+    if rest:find("^%d+/") then return nil end
+    return scheme .. "***@"
+  end)
+  shown = shown:gsub("(://)[^/%s?#]+@", "%1***@")
+  -- `user:pass@host.tld`, written without a scheme
+  shown = shown:gsub(
+    "([^%s:/@\"'=]+)(:[^%s/@]+@)([%w%-]+%.[%w%.%-]*%a%a)",
+    function(user, secret, host)
+      if user:lower() == "mailto" then return user .. secret .. host end
+      return "***@" .. host
+    end
+  )
+  return shown
+end
+
 ---Whether the system would route `text` by a scheme (`shell:`, `url:`, `ftp:`; one letter is a drive) or as a `www.`
 ---address. Blanks and quotes in front of it change nothing about that.
 ---@param text string
