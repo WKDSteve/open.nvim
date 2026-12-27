@@ -84,4 +84,94 @@ return function(H)
     vim.uv.chdir(real.cwd)
     if not ok then error(err, 0) end
   end)
+
+  -- :Open terminal ------------------------------------------------------------
+  -- `:terminal` starts 'shell' in the target's folder: a bare name must not be answered from there.
+  if not windows_host then
+    print("n/a  the shell is looked up in the current folder on Windows alone")
+    return
+  end
+
+  H.tmpdir(function(dir)
+    local target, bin = dir .. "/project", dir .. "/bin"
+    for _, file in ipairs({ target .. "/cmd.exe", target .. "/own-sh.exe", bin .. "/own-sh.exe" }) do
+      H.write(file, "")
+    end
+    local ctx = { text = target, path = target, is_url = false, is_path = true }
+    local real_cmd, real_v, shell, path = vim.cmd, vim.v, vim.o.shell, vim.env.PATH
+    local cwd = vim.uv.cwd()
+    local started, buf
+
+    -- no shell is started: a terminal without a process stands in for `:terminal`
+    vim.cmd = setmetatable({}, {
+      __index = real_cmd,
+      __call = function(_, cmd)
+        if cmd == "terminal" then
+          started = vim.o.shell
+          real_cmd("enew")
+          buf = vim.api.nvim_get_current_buf()
+          vim.api.nvim_open_term(buf, {})
+        elseif cmd ~= "startinsert" then
+          real_cmd(cmd)
+        end
+      end,
+    })
+
+    ---@param value string  'shell' of the user
+    ---@return boolean ok
+    local function open(value)
+      vim.o.shell, started = value, nil
+      local ok = registry.dispatch("terminal", ctx)
+      H.eq(vim.o.shell, value, "'shell' is the user's again")
+      return ok
+    end
+
+    ---@return string
+    local function program()
+      return started:match('^"([^"]+)"') or started
+    end
+
+    ---@param status integer
+    ---@return boolean closed
+    local function ends_with(status)
+      vim.v = setmetatable({ event = { status = status } }, { __index = real_v })
+      vim.api.nvim_exec_autocmds("TermClose", { buffer = buf, data = { pos = 0 } })
+      vim.v = real_v
+      return not vim.api.nvim_buf_is_valid(buf)
+    end
+
+    local ok, err = pcall(function()
+      vim.env.PATH = "." .. ";" .. bin .. ";" .. path
+
+      H.ok(open("cmd.exe"), "the shell of Windows")
+      H.ok(program():find("^%a:/"), "named by its full path: " .. started)
+      H.falsy(program():lower():find(target:lower(), 1, true), "not the cmd.exe of the folder")
+      H.falsy(ends_with(1), "a shell that fails stays to be read")
+      real_cmd("close")
+
+      H.ok(open("own-sh -l"), "a shell of the search path")
+      H.eq(
+        vim.fs.normalize(program()):lower(),
+        (bin .. "/own-sh.exe"):lower(),
+        "the one of the search path, not the one of the folder"
+      )
+      H.eq(started:match('^"[^"]+"(.*)$'), " -l", "its arguments stay")
+      H.ok(ends_with(0), "a shell that ends well takes its buffer along, as Neovim does")
+
+      local windows = #vim.api.nvim_list_wins()
+      H.falsy(open("no-such-shell"), "a shell in no folder of the search path")
+      H.eq(started, nil, "is not started")
+      H.eq(#vim.api.nvim_list_wins(), windows, "and no window opens")
+
+      local full = '"' .. bin .. '/own-sh.exe" -l'
+      H.ok(open(full), "a shell named by its path")
+      H.eq(started, full, "stays as it is written")
+      real_cmd("close")
+    end)
+
+    vim.cmd, vim.v, vim.env.PATH = real_cmd, real_v, path
+    vim.o.shell = shell
+    vim.uv.chdir(cwd)
+    if not ok then error(err, 0) end
+  end)
 end

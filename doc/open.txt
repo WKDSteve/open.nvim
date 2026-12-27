@@ -478,6 +478,8 @@ terminal ~
   Open a terminal split in the target's directory.
   URL contexts are rejected. A file target resolves to its parent directory;
   a directory target is used as-is.
+  On Windows the program of 'shell' is started by its full path when 'shell'
+  names it bare: a `cmd.exe` lying in the target's folder is never run.
     :Open terminal          like `filemanager`: the tree node, else <cfile>
                             when it exists on disk, else the current buffer
     :Open terminal %        terminal in the current buffer's directory

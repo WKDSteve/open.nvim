@@ -217,27 +217,65 @@ end
 -- Windows looks for a bare program name in the current folder first: a cloned project could bring its own
 -- `rundll32.exe` or `git.exe` and have it started.
 
+---The absolute folders of the search path, in its order.
+---@return string[]
+local function path_folders()
+  local dirs = {}
+  for dir in (vim.env.PATH or ""):gmatch("[^;]+") do
+    dir = dir:gsub('"', "")
+    if dir:find("^%a:[/\\]") or dir:find("^[/\\][/\\]") then dirs[#dirs + 1] = dir end
+  end
+  return dirs
+end
+
+---@return string|nil
+local function system32()
+  local root = vim.env.SystemRoot or vim.env.windir
+  return root and (root .. "\\System32") or nil
+end
+
+---The full path of the first of `files` that a folder of `dirs` holds.
+---@param dirs string[]
+---@param files string[]
+---@return string|nil
+local function first_file(dirs, files)
+  for _, dir in ipairs(dirs) do
+    for _, file in ipairs(files) do
+      local full = dir:gsub("[/\\]+$", "") .. "\\" .. file
+      -- lstat: the alias of a store program is a link that stat cannot follow
+      local stat = vim.uv.fs_lstat(full)
+      if stat and stat.type ~= "directory" then return full end
+    end
+  end
+  return nil
+end
+
 ---`name` as it may be started. Elsewhere than on Windows it is `name` itself. On Windows it is the full path of the
 ---program in System32 or in an absolute folder of the search path, nil when there is none.
 ---@param name string  "rundll32.exe", "git", ...
 ---@return string|nil
 function M.system_program(name)
   if vim.fn.has("win32") == 0 then return name end
-  local file = name:find("%.%a+$") and name or (name .. ".exe")
-  local dirs = {}
-  local root = vim.env.SystemRoot or vim.env.windir
-  if root then dirs[1] = root .. "\\System32" end
-  for dir in (vim.env.PATH or ""):gmatch("[^;]+") do
-    dir = dir:gsub('"', "")
-    if dir:find("^%a:[/\\]") or dir:find("^[/\\][/\\]") then dirs[#dirs + 1] = dir end
+  local dirs, system = path_folders(), system32()
+  if system then table.insert(dirs, 1, system) end
+  return first_file(dirs, { name:find("%.%a+$") and name or (name .. ".exe") })
+end
+
+---The program of the user that the bare `name` stands for on Windows: the first one in an absolute folder of the
+---search path, in its order, else one of System32. Never one of the current folder.
+---@param name string  "cmd.exe", "pwsh", ...
+---@return string|nil
+function M.path_program(name)
+  local files = { name }
+  if not name:find("%.%a+$") then
+    files = {}
+    for ext in (vim.env.PATHEXT or ".COM;.EXE;.BAT;.CMD"):gmatch("[^;]+") do
+      files[#files + 1] = name .. ext:lower()
+    end
   end
-  for _, dir in ipairs(dirs) do
-    local full = dir:gsub("[/\\]+$", "") .. "\\" .. file
-    -- lstat: the alias of a store program is a link that stat cannot follow
-    local stat = vim.uv.fs_lstat(full)
-    if stat and stat.type ~= "directory" then return full end
-  end
-  return nil
+  local dirs = path_folders()
+  dirs[#dirs + 1] = system32()
+  return first_file(dirs, files)
 end
 
 ---A file of the current folder that `cmd.exe /C start <name>` would run instead of the installed program.

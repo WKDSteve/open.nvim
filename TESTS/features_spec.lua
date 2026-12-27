@@ -144,8 +144,22 @@ return function(H)
 
       local win_count_before = #vim.api.nvim_list_wins()
 
-      local ok = registered.run({ text = dir, is_url = false, is_path = true })
-      H.ok(ok, "terminal handler run() succeeds for an existing directory")
+      -- no shell is started: a terminal without a process stands in for `:terminal`
+      local real_cmd = vim.cmd
+      vim.cmd = setmetatable({}, {
+        __index = real_cmd,
+        __call = function(_, cmd)
+          if cmd == "terminal" then
+            real_cmd("enew")
+            vim.api.nvim_open_term(0, {})
+          elseif cmd ~= "startinsert" then
+            real_cmd(cmd)
+          end
+        end,
+      })
+      local ran, ok = pcall(registered.run, { text = dir, is_url = false, is_path = true })
+      vim.cmd = real_cmd
+      H.ok(ran and ok, "terminal handler run() succeeds for an existing directory")
       H.eq(vim.bo.buftype, "terminal", "terminal handler opens a :terminal buffer")
 
       local ok_url =

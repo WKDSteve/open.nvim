@@ -134,6 +134,12 @@ directory target is used as-is; a file target resolves to its parent
 directory, so `:Open terminal cfile` on a file path drops you into a shell
 next to that file rather than trying to `cd` into it.
 
+On Windows a `'shell'` that names its program bare (`cmd.exe`, the default) is
+started by its full path, found in the folders of the search path: Windows
+would look in the current folder first, which is the target's folder here, and
+run a `cmd.exe` that a cloned project brought along. A `'shell'` that is found
+in none of those folders is reported and nothing is started.
+
 - **Module:** `open/handlers/terminal.lua` (`resolve_dir`, `M.register_all`)
 - **Usercmds:** `:Open terminal`
 
