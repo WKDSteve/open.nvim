@@ -24,7 +24,7 @@
 | Default app | `default` | Open in system default app (like double-click); PDFs → PDF viewer, .docx → Word, etc. | all |
 | System browser | `browser` | URL or text → default browser; plain text → Google search | all |
 | Google Chrome | `chrome` | Named browser: Google Chrome / Chromium | Linux · WSL · Win · Mac |
-| Chromium | `chromium` | Named browser: Chromium | Linux · WSL · Win · Mac |
+| Chromium | `chromium` | Named browser: Chromium, else Google Chrome | Linux · WSL · Win · Mac |
 | Mozilla Firefox | `firefox` | Named browser: Mozilla Firefox | Linux · WSL · Win · Mac |
 | Microsoft Edge | `edge` | Named browser: Microsoft Edge | Linux · WSL · Win · Mac |
 | Brave | `brave` | Named browser: Brave | Linux · WSL · Win · Mac |

@@ -348,6 +348,7 @@ end
 --- app-data root, keyed by the token `cmd.exe /C start` knows them by.
 local WIN_BROWSER_PATHS = {
   chrome = { "Google\\Chrome\\Application\\chrome.exe" },
+  chromium = { "Chromium\\Application\\chrome.exe" },
   firefox = { "Mozilla Firefox\\firefox.exe" },
   msedge = { "Microsoft\\Edge\\Application\\msedge.exe" },
   brave = { "BraveSoftware\\Brave-Browser\\Application\\brave.exe" },
@@ -358,7 +359,7 @@ local WIN_BROWSER_PATHS = {
 --- default install locations), so it can be launched with the URL as a plain
 --- argv element -- no cmd.exe in between that would re-tokenize it or expand
 --- `%VAR%` in it.
----@param token string  "chrome"|"firefox"|"msedge"|"brave"|"opera"
+---@param token string  "chrome"|"chromium"|"firefox"|"msedge"|"brave"|"opera"
 ---@return string|nil exe  # absolute path, or nil when not found
 function M.find_windows_browser(token)
   -- only a real .exe: a .cmd/.bat shim cannot be spawned without a shell

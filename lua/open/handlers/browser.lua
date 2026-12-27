@@ -87,19 +87,22 @@ end
 ---@param plat             OpenNvim.Platform
 ---@param linux_candidates string[]
 ---@param mac_app          string
----@param win_token        string
+---@param win_token        string|string[]  the Windows name, or names in the order they are looked for
 ---@return string[]|nil cmd
 ---@return string|nil err
 ---@return boolean|nil unsure  the browser was not found: what `start` makes of its name is up to the system
 local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token)
-  ---`cmd.exe /C start <token>`, for a browser that is not found
+  local tokens = type(win_token) == "table" and win_token or { win_token }
+
+  ---`cmd.exe /C start <name>`, for a browser that is not found. `start` knows the last of the names.
   local function start()
-    local planted = util.in_current_folder(win_token)
+    local name = tokens[#tokens]
+    local planted = util.in_current_folder(name)
     if planted then
       return nil, "not started: `start` would run " .. planted .. " of the current folder"
     end
     local cmd = plat.is_win and util.system_program("cmd.exe") or "cmd.exe"
-    return { cmd, "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil, true
+    return { cmd, "/C", "start", name, util.cmd_escape_unquoted(url) }, nil, true
   end
 
   if plat.is_win then
@@ -107,8 +110,10 @@ local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token
     -- no cmd.exe tokenizing `&` or expanding `%VAR%` in it. Only when the
     -- browser cannot be located is `cmd.exe /C start <token>` used (the URL
     -- shielded by util.cmd_escape_unquoted).
-    local exe = util.find_windows_browser(win_token)
-    if exe then return { exe, url }, nil end
+    for _, token in ipairs(tokens) do
+      local exe = util.find_windows_browser(token)
+      if exe then return { exe, url }, nil end
+    end
     return start()
   elseif plat.is_wsl then
     local exec = util.find_exec(linux_candidates)
@@ -142,7 +147,7 @@ end
 ---@param desc string
 ---@param linux_candidates string[]
 ---@param mac_app string
----@param win_token string
+---@param win_token string|string[]
 ---@return OpenNvim.Handler
 local function make_named_handler(key, desc, linux_candidates, mac_app, win_token)
   return {
@@ -220,7 +225,7 @@ function M.register_all(register_fn)
       "Open in Chromium",
       { "chromium", "chromium-browser", "google-chrome" },
       "Chromium",
-      "chrome"
+      { "chromium", "chrome" }
     )
   )
 

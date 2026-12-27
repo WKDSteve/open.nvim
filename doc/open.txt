@@ -423,7 +423,8 @@ browser ~
 
 chrome | chromium | firefox | edge | brave | opera | safari ~
   Same as `browser` but launch a specific named browser.
-  `safari` only works on macOS.
+  `safari` only works on macOS. `chromium` takes Chromium where it is found
+  and Google Chrome otherwise.
   A named browser shows a file and runs none, so it asks only about a
   `file://` link to another computer. On Windows and WSL, when the browser is
   not found and `cmd.exe /C start` gets the address, programs are asked about

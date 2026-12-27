@@ -64,7 +64,8 @@ any scheme (`mailto:`, `ssh://`, `postgres://`, …) is never searched for, and 
 text holding one with a user name or password is not sent anywhere. Six
 named handlers (`chrome`, `chromium`, `firefox`, `edge`, `brave`, `opera`)
 target a specific browser instead of whatever's set as default, and
-`safari` is registered but refuses to run outside macOS. A local file path
+`safari` is registered but refuses to run outside macOS. `chromium` takes
+Chromium where it is found and Google Chrome otherwise. A local file path
 is opened with the `file://` scheme. Platform dispatch differs by target:
 Windows hands the system default to the registered protocol handler
 (`rundll32 url.dll,FileProtocolHandler`, no `cmd.exe` re-tokenizing;
