@@ -59,7 +59,8 @@ starship, which does not read it); `nvim_init` is `stdpath("config")`.
 
 `pwsh_profile`, `gitignore_global` and `gitmessage` ask a program. One that has
 not answered after 10 seconds is stopped: you get a warning, nothing is opened
-(no fallback path either), and the next use asks again.
+(no fallback path either), and the next use asks again. PowerShell is asked for `$PROFILE`
+as UTF-8, so a user folder with a letter like `ü` in it arrives as it is.
 
 ## SSH
 

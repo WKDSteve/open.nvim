@@ -119,6 +119,12 @@ end
 -- Dynamic resolvers
 -- ---------------------------------------------------------------------------
 
+---Prints `$PROFILE` as UTF-8, byte for byte. `[Console]::Write` would send it in the code page of the console, where
+---the `ü` of a user's folder is one byte that is no UTF-8; setting the console to UTF-8 would change the terminal's
+---code page, too.
+local PRINT_PROFILE = "$b = [Text.Encoding]::UTF8.GetBytes([string]$PROFILE); "
+  .. "$out = [Console]::OpenStandardOutput(); $out.Write($b, 0, $b.Length); $out.Flush()"
+
 ---Resolve PowerShell's `$PROFILE` path, if pwsh/powershell is on PATH.
 ---@internal
 ---@return string|nil
@@ -127,7 +133,7 @@ local function resolve_pwsh_profile()
     or (vim.fn.executable("powershell") == 1 and program("powershell"))
     or nil
   if not exe then return nil end
-  return (capture({ exe, "-NoProfile", "-Command", "[Console]::Write($PROFILE)" }))
+  return (capture({ exe, "-NoProfile", "-Command", PRINT_PROFILE }))
 end
 
 ---Resolve `init.lua` or `init.vim`, whichever exists for this platform.
