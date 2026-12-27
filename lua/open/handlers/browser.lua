@@ -39,7 +39,8 @@ end
 ---@internal
 ---@param url  string
 ---@param plat OpenNvim.Platform
----@return string[]
+---@return string[]|nil cmd
+---@return string|nil err
 local function default_browser_cmd(url, plat)
   -- the protocol handler reads no escaped quote: it would end the argument there
   url = url:gsub('"', "%%22")
@@ -47,6 +48,8 @@ local function default_browser_cmd(url, plat)
   -- explorer.exe, which takes a URL with `?`, `&` or `%xx` for a folder and opens Documents instead.
   local handler = { "rundll32.exe", "url.dll,FileProtocolHandler", url }
   if plat.is_win then
+    handler[1] = util.system_program(handler[1])
+    if not handler[1] then return nil, "rundll32.exe not found" end
     return handler
   elseif plat.is_wsl then
     -- not wslview: it puts the URL into the text of a PowerShell command
@@ -70,6 +73,16 @@ end
 ---@return string|nil err
 ---@return boolean|nil unsure  the browser was not found: what `start` makes of its name is up to the system
 local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token)
+  ---`cmd.exe /C start <token>`, for a browser that is not found
+  local function start()
+    local planted = util.in_current_folder(win_token)
+    if planted then
+      return nil, "not started: `start` would run " .. planted .. " of the current folder"
+    end
+    local cmd = plat.is_win and util.system_program("cmd.exe") or "cmd.exe"
+    return { cmd, "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil, true
+  end
+
   if plat.is_win then
     -- Launch the resolved exe directly: the URL stays one argv element, with
     -- no cmd.exe tokenizing `&` or expanding `%VAR%` in it. Only when the
@@ -77,11 +90,11 @@ local function named_browser_cmd(url, plat, linux_candidates, mac_app, win_token
     -- shielded by util.cmd_escape_unquoted).
     local exe = util.find_windows_browser(win_token)
     if exe then return { exe, url }, nil end
-    return { "cmd.exe", "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil, true
+    return start()
   elseif plat.is_wsl then
     local exec = util.find_exec(linux_candidates)
     if exec then return { exec, url }, nil end
-    return { "cmd.exe", "/C", "start", win_token, util.cmd_escape_unquoted(url) }, nil, true
+    return start()
   elseif plat.is_mac then
     return { "open", "-a", mac_app, url }, nil
   else
@@ -149,7 +162,11 @@ function M.register_all(register_fn)
       if not url then return false end
       local function start()
         local plat = platform.get()
-        local cmd = default_browser_cmd(url, plat)
+        local cmd, why = default_browser_cmd(url, plat)
+        if not cmd then
+          notify.error(why or "could not launch the default browser")
+          return false
+        end
         local ok, err = util.run_detached(cmd, "browser")
         if ok then
           notify.info(url)

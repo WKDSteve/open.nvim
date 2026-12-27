@@ -24,11 +24,11 @@ local INSTALLED = {
 
 local installed = {}
 
----Keep an argv. lib.nvim names a program of Windows by its full path, on a real Windows: only its name counts here.
+---Keep an argv. A program of Windows is named by its full path, on a real Windows: only its name counts here.
 ---@param argv string[]
 local function keep(argv)
   local name = argv[1]:match("[/\\]([^/\\]+)$")
-  if name == "rundll32.exe" or name == "explorer.exe" then
+  if name == "rundll32.exe" or name == "explorer.exe" or name == "notepad.exe" then
     argv = vim.list_extend({ name }, argv, 2)
   end
   M.argv[#M.argv + 1] = argv

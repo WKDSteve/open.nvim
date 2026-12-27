@@ -17,6 +17,14 @@ local M = {}
 -- Helpers
 -- ---------------------------------------------------------------------------
 
+---`name` as it may be started: on Windows its full path, so that no file of the current folder stands in for it.
+---@internal
+---@param name string
+---@return string|nil
+local function program(name)
+  return require("open.util").system_program(name)
+end
+
 ---Expand a `~`/env-var path via lib.nvim's cross-platform expander.
 ---@internal
 ---@param p string
@@ -115,8 +123,8 @@ end
 ---@internal
 ---@return string|nil
 local function resolve_pwsh_profile()
-  local exe = vim.fn.executable("pwsh") == 1 and "pwsh"
-    or (vim.fn.executable("powershell") == 1 and "powershell")
+  local exe = vim.fn.executable("pwsh") == 1 and program("pwsh")
+    or (vim.fn.executable("powershell") == 1 and program("powershell"))
     or nil
   if not exe then return nil end
   return (capture({ exe, "-NoProfile", "-Command", "[Console]::Write($PROFILE)" }))
@@ -167,7 +175,11 @@ end
 ---@internal
 ---@return string|nil
 local function resolve_gitignore_global()
-  local from_cfg, timed_out = capture({ "git", "config", "--global", "core.excludesFile" })
+  local git = program("git")
+  local from_cfg, timed_out
+  if git then
+    from_cfg, timed_out = capture({ git, "config", "--global", "core.excludesFile" })
+  end
   if timed_out then return nil end
   return from_cfg
     or first_existing({
@@ -181,7 +193,11 @@ end
 ---@internal
 ---@return string|nil
 local function resolve_gitmessage()
-  local from_cfg, timed_out = capture({ "git", "config", "--global", "commit.template" })
+  local git = program("git")
+  local from_cfg, timed_out
+  if git then
+    from_cfg, timed_out = capture({ git, "config", "--global", "commit.template" })
+  end
   if timed_out then return nil end
   return from_cfg or expand("~/.gitmessage")
 end

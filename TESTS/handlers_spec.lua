@@ -188,8 +188,9 @@ return function(H)
       return { is_win = true, is_wsl = false, is_mac = false, is_linux = false }
     end
     handlers.browser.run({ text = "https://x.dev", is_url = true, is_path = false })
+    -- on a Windows machine the programs of Windows are named by their full path
     H.eq(
-      seen_cmd[1],
+      seen_cmd[1]:match("[^/\\]+$"),
       "rundll32.exe",
       "Windows dispatches the default browser via the protocol handler"
     )
@@ -250,7 +251,11 @@ return function(H)
         return 0
       end
       handlers.chrome.run({ text = url, is_url = true, is_path = false })
-      H.eq(seen_cmd[1], "cmd.exe", "an unlocatable browser falls back to cmd.exe /C start")
+      H.eq(
+        seen_cmd[1]:match("[^/\\]+$"),
+        "cmd.exe",
+        "an unlocatable browser falls back to cmd.exe /C start"
+      )
       H.eq(seen_cmd[5], "https://x.dev/?u=%25USERNAME%25^&b=1", "where %VAR% cannot expand")
 
       vim.fn.exepath, vim.uv.os_getenv = orig_exepath, orig_getenv
@@ -326,7 +331,11 @@ return function(H)
       return { is_win = true, is_wsl = false, is_mac = false, is_linux = false }
     end
     H.ok(handlers.notepad.run({ text = "hello" }), "notepad handler succeeds on Windows")
-    H.eq(seen_cmd[1], "notepad.exe", "Windows opens the temp file with notepad.exe")
+    H.eq(
+      seen_cmd[1]:match("[^/\\]+$"),
+      "notepad.exe",
+      "Windows opens the temp file with notepad.exe"
+    )
     H.ok(
       vim.uv.fs_stat(seen_cmd[2]) ~= nil,
       "the temp file notepad.exe is pointed at really exists"

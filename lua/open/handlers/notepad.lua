@@ -60,7 +60,12 @@ local function run(ctx)
   local cmd
 
   if plat.is_win then
-    cmd = { "notepad.exe", tmpfile }
+    local notepad = util.system_program("notepad.exe")
+    if not notepad then
+      notify.error("notepad.exe not found")
+      return false
+    end
+    cmd = { notepad, tmpfile }
   elseif plat.is_wsl then
     -- notepad.exe is a Windows binary and cannot open a Linux path: the temp
     -- file lives at something like /tmp/nvimXXX/0, which it would report as

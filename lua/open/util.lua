@@ -203,6 +203,63 @@ function M.find_exec(candidates)
 end
 
 -- ---------------------------------------------------------------------------
+-- Programs of Windows
+-- ---------------------------------------------------------------------------
+
+-- Windows looks for a bare program name in the current folder first: a cloned project could bring its own
+-- `rundll32.exe` or `git.exe` and have it started.
+
+---`name` as it may be started. Elsewhere than on Windows it is `name` itself. On Windows it is the full path of the
+---program in System32 or in an absolute folder of the search path, nil when there is none.
+---@param name string  "rundll32.exe", "git", ...
+---@return string|nil
+function M.system_program(name)
+  if vim.fn.has("win32") == 0 then return name end
+  local file = name:find("%.%a+$") and name or (name .. ".exe")
+  local dirs = {}
+  local root = vim.env.SystemRoot or vim.env.windir
+  if root then dirs[1] = root .. "\\System32" end
+  for dir in (vim.env.PATH or ""):gmatch("[^;]+") do
+    dir = dir:gsub('"', "")
+    if dir:find("^%a:[/\\]") or dir:find("^[/\\][/\\]") then dirs[#dirs + 1] = dir end
+  end
+  for _, dir in ipairs(dirs) do
+    local full = dir:gsub("[/\\]+$", "") .. "\\" .. file
+    -- lstat: the alias of a store program is a link that stat cannot follow
+    local stat = vim.uv.fs_lstat(full)
+    if stat and stat.type ~= "directory" then return full end
+  end
+  return nil
+end
+
+---A file of the current folder that `cmd.exe /C start <name>` would run instead of the installed program.
+---@param name string
+---@return string|nil file
+function M.in_current_folder(name)
+  for ext in (vim.env.PATHEXT or ".COM;.EXE;.BAT;.CMD"):gmatch("[^;]+") do
+    local file = name .. ext:lower()
+    if vim.uv.fs_lstat(file) then return file end
+  end
+  return nil
+end
+
+---Whether a search found `path` only because it looks in the current folder.
+---@param path string
+---@return boolean
+local function from_current_folder(path)
+  if not (path:find("^%a:[/\\]") or path:find("^[/\\]")) then return true end
+  local function spelled(dir)
+    return (dir:gsub("\\", "/"):gsub("/+$", ""):lower())
+  end
+  local dir = spelled(vim.fs.dirname((path:gsub("\\", "/"))))
+  if dir ~= spelled(vim.fn.getcwd()) then return false end
+  for entry in (vim.env.PATH or ""):gmatch("[^;]+") do
+    if spelled((entry:gsub('"', ""))) == dir then return false end
+  end
+  return true
+end
+
+-- ---------------------------------------------------------------------------
 -- cmd.exe argument safety
 -- ---------------------------------------------------------------------------
 
@@ -298,7 +355,7 @@ local WIN_BROWSER_PATHS = {
 function M.find_windows_browser(token)
   -- only a real .exe: a .cmd/.bat shim cannot be spawned without a shell
   local on_path = vim.fn.exepath(token)
-  if on_path:lower():sub(-4) == ".exe" then return on_path end
+  if on_path:lower():sub(-4) == ".exe" and not from_current_folder(on_path) then return on_path end
 
   local rels = WIN_BROWSER_PATHS[token]
   if not rels then return nil end

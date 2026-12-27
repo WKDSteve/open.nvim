@@ -410,6 +410,10 @@ browser ~
   non-URL text is not asked about.
   Windows and WSL: `rundll32 url.dll,FileProtocolHandler <url>` (WSL without
   rundll32.exe: `cmd.exe /C start`). macOS: `open`. Linux: `xdg-open`.
+  On Windows a program is never taken from the current folder: rundll32,
+  notepad, cmd, git and PowerShell are started by their full path, and
+  `cmd.exe /C start` is not used when the folder holds a file it would run in
+  place of the browser.
 
 chrome | chromium | firefox | edge | brave | opera | safari ~
   Same as `browser` but launch a specific named browser.

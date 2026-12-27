@@ -21,7 +21,7 @@ return function(H)
       end
       registry.dispatch("browser", { text = url, is_url = true })
       local cmd = seen[#seen]
-      H.eq(cmd[1], "rundll32.exe", "the URL goes to the protocol handler")
+      H.eq(cmd[1]:match("[^/\\]+$"), "rundll32.exe", "the URL goes to the protocol handler")
       H.eq(cmd[2], "url.dll,FileProtocolHandler")
       H.eq(cmd[3], url, "as one argument, unchanged")
     end

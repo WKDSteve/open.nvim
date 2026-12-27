@@ -72,6 +72,11 @@ directories) and started with the URL as a plain argument, so `&` and `%VAR%`
 stay untouched. Only when the executable cannot be found does it fall back to
 `cmd.exe /C start <token>`, with `&|<>^` caret-escaped and `%` percent-encoded.
 
+On Windows a program is never taken from the current folder, which a cloned
+project could fill with a `rundll32.exe`, `notepad.exe`, `chrome.exe` or
+`git.exe` of its own: the programs of the system are started by their full path,
+and `start` is not used when the folder holds a file it would run instead.
+
 - **Module:** `open/handlers/browser.lua`
 - **Usercmds:** `:Open browser` · `:Open chrome` · `:Open chromium` ·
   `:Open firefox` · `:Open edge` · `:Open brave` · `:Open opera` ·
