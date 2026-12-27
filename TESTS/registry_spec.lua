@@ -127,6 +127,19 @@ return function(H)
     H.contains(err, "Unknown target", "dispatch() returns the same message as err")
   end
 
+  -- dispatch(): a handler that is still asking has neither succeeded nor failed
+  do
+    registry.register({
+      key = "zzreg_asks",
+      run = function()
+        return nil
+      end,
+    })
+    local ok, err = registry.dispatch("zzreg_asks", { text = "x" })
+    H.eq(ok, nil, "dispatch() reports no success while the user is asked")
+    H.eq(err, nil, "and no error")
+  end
+
   -- dispatch(): a handler that errors is caught, not propagated --------------
   do
     registry.register({

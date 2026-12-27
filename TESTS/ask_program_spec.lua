@@ -59,7 +59,7 @@ return function(H)
       for _, key in ipairs({ "default", "image" }) do
         local what = key .. " " .. named
         cursor_on("./tool.exe")
-        H.ok(open.open(key, scope), what .. ": taken")
+        H.eq(open.open(key, scope), nil, what .. ": no success while the question is open")
         H.eq(#asked, 1, what .. ": asked")
         H.eq(#opened, 0, what .. ": nothing starts before the answer")
         H.ok(asked[1].question:find(dir, 1, true), what .. ": the full path is shown")
@@ -77,7 +77,7 @@ return function(H)
     end
 
     cursor_on("./tool.exe")
-    H.ok(open.open("browser"))
+    H.eq(open.open("browser"), nil, "browser: no success while the question is open")
     H.eq(#asked, 1, "browser: asked")
     H.eq(#seen, 0, "browser: nothing starts before the answer")
     asked[1].answer(true)
