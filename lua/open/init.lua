@@ -47,9 +47,10 @@ M.HANDLER_MODULES = HANDLER_MODULES
 ---@param opts   { host_asked?: boolean, signals?: OpenNvim.Signals }|nil  `host_asked`: the user has said yes to the
 ---  computer that `scope` names. `signals`: what was under the cursor or selected when the choice was offered.
 ---@return boolean|nil ok   true/false once a handler ran synchronously;
----                         nil when the opt-in picker deferred the choice
----                         (dispatch then happens later, inside its own
----                         on_select callback).
+---                         nil while nothing is decided: the opt-in picker
+---                         deferred the choice (dispatch then happens later,
+---                         inside its own on_select callback), or the handler
+---                         asks the user before it opens anything.
 ---@return string|nil err
 function M.open(target, scope, opts)
   local context = require("open.context")

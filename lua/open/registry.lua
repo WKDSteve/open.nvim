@@ -105,7 +105,7 @@ end
 ---Look up and invoke the handler registered for `target`.
 ---@param target string
 ---@param ctx    OpenNvim.Context
----@return boolean ok
+---@return boolean|nil ok  nil while the handler asks the user: nothing is opened yet, and may never be
 ---@return string|nil err
 function M.dispatch(target, ctx)
   local ok_cfg, cfg = pcall(require, "open.config")
@@ -147,6 +147,7 @@ function M.dispatch(target, ctx)
   end
 
   if result == false then return false, string.format("Handler '%s' reported failure", target) end
+  if result == nil then return nil, nil end
 
   return true, nil
 end

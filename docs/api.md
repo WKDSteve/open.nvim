@@ -20,6 +20,10 @@ open.open("tab",   "pwsh_profile")    -- open PowerShell profile in a tab
 open.open("browser", address, { host_asked = true })
 ```
 
+`open.open()` returns `ok, err`: `true` when the target was opened, `false` with
+a message when not, and `nil` while nothing is decided yet (the picker is open,
+or a question such as the one before a program is started).
+
 ## Link listing
 
 `require("open.viewer")` backs `:Open viewer` / `:UrlView` /
