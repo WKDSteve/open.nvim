@@ -1,8 +1,8 @@
 -- TESTS/sheets/fixtures/openers.lua -- shared setup of the feature sheets that hand something to the system.
 --
--- The system openers of every platform are recording stand-ins (`fakes`): explorer and notepad (Windows), powershell
--- (the Windows file-manager raise of lib.nvim), xdg-open (Linux), open (macOS). A sheet proves which program got which
--- argument, never that a window came up; that stays a `manual` line.
+-- The system openers of every platform are recording stand-ins (`fakes`): explorer and notepad (Windows), pwsh and
+-- powershell (the Windows file-manager raise of lib.nvim, pwsh first where it is installed), xdg-open (Linux), open
+-- (macOS). A sheet proves which program got which argument, never that a window came up; that stays a `manual` line.
 --
 -- Loaded by a `lua` step with `dofile`. Nothing here starts a process: the starts come from the plugin's own lines,
 -- which `testing perf` then names as the callers.
@@ -16,6 +16,7 @@ M.programs = {
   "explorer",
   "notepad",
   "powershell",
+  "pwsh",
   "xdg-open",
   "open",
   "explorer.exe",

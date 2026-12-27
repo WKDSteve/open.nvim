@@ -10,10 +10,11 @@ return {
   engine = "rpc",
   sizes = { { rows = 12, cols = 100 } },
   limits = { wait = 10000 }, -- a busy machine answers slowly
-  -- the starters this sheet can reach: Windows powershell (the raise script, explorer as its fallback), macOS
+  -- the starters this sheet can reach: Windows pwsh or powershell (the raise script, explorer as its fallback), macOS
   -- open, Linux xdg-open; WSL (safety net, fixtures/openers.lua) powershell.exe, pwsh.exe or explorer.exe
   fakes = {
     "powershell",
+    "pwsh",
     "explorer",
     "open",
     "xdg-open",
