@@ -350,6 +350,9 @@ The second argument controls what text is passed to the handler.
   "path=<path>" Literal path (supports file completion after `path=`).
   <keyword>     Named scope alias — see |open-keywords|.
   <anything>    Any other text is used verbatim as the resolved path/URL.
+                The scope is everything behind the target, as typed: blanks
+                need no escape (`\ ` still means one) and the two backslashes
+                of a share stay.
   (omitted)     Target-aware heuristic:
                   Tree buffer: the node under the cursor
                   PATH_TARGETS (filemanager/split/vsplit/tab/terminal):

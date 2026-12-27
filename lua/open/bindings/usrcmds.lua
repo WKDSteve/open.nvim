@@ -60,6 +60,19 @@ local function run_open(target_raw, scope)
   return ok, err
 end
 
+---The scope as it was typed: everything behind the target. Neovim's own split would open `C:\My` for
+---`path=C:\My Docs`, and halve the `\\` in front of a share, which names a folder of the current drive then. `\ ` is a
+---blank, as in every other command.
+---@internal
+---@param ctx Lib.UserCmd.Composer.Ctx
+---@return string|nil
+local function typed_scope(ctx)
+  local raw = ctx.args.scope and ctx.raw and ctx.raw.args
+  local rest = raw and raw:match("^%s*%S+%s+(.-)%s*$")
+  if not rest or rest == "" then return ctx.args.scope end
+  return (rest:gsub("\\ ", " "))
+end
+
 -- 1st positional: handler key. Validation stays soft (registry.dispatch
 -- reports unknown targets itself); completion lists live registry keys.
 composer.register_type("OPEN_TARGET", {
@@ -354,7 +367,7 @@ function M.register(cfg)
         },
         desc = "Open path/URL with the specified handler",
         run = function(ctx)
-          run_open(ctx.args.target, ctx.args.scope)
+          run_open(ctx.args.target, typed_scope(ctx))
         end,
       },
 

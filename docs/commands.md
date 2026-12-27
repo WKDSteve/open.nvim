@@ -51,6 +51,10 @@ Two command families, both built via
 | `<keyword>` | Named scope keyword (see [docs/keywords.md](keywords.md)) |
 | `<text>` | Any other text is used verbatim |
 
+The scope is everything behind the target, as typed: a path with blanks needs no
+quotes or escapes (`:Open default path=C:\My Docs\a.pdf`, `\ ` still means a
+blank), and a share keeps its two backslashes (`path=\\server\share`).
+
 Examples:
 ```
 :Open browser %                   open current file in browser (file:// URL)
