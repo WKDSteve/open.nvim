@@ -386,7 +386,10 @@ default ~
   macOS:     `open <path>`
   Linux:     `xdg-open <path>` (requires xdg-utils)
   A path that is not on disk is reported and nothing is started (also for the
-  `image` fallback); a URI of any scheme goes through.
+  `image` fallback). A web or mail address (`http://`, `https://`,
+  `mailto:`, `www.host`) is handed on without a question; any other address
+  (`url:`, `shell:`, `ms-settings:`, `ftp:`, ...) is asked about first, since
+  the system alone decides what it starts. The question starts on "No".
   A `file:` address of a program or of another computer is asked about first,
   and so is a program file that the text under the cursor or the selection
   names; the question starts on "No". Nothing is opened when nobody can be
@@ -402,6 +405,9 @@ browser ~
   another computer is asked about first, and so is a program file that the
   text under the cursor or the selection names; the question starts on "No".
   It is not opened when nobody can be asked.
+  Other addresses that are not web or mail addresses (`url:`, `ftp:`, ...)
+  are asked about as with `default`; a named browser is not. The search of
+  non-URL text is not asked about.
   Windows and WSL: `rundll32 url.dll,FileProtocolHandler <url>` (WSL without
   rundll32.exe: `cmd.exe /C start`). macOS: `open`. Linux: `xdg-open`.
 
