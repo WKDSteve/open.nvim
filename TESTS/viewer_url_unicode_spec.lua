@@ -25,6 +25,7 @@ return function(H)
     "https://en.wikipedia.org/wiki/Franco–Prussian_War",
     "https://en.wikipedia.org/wiki/O’Brien",
     "www.müller.example/日本",
+    "https://ja.wikipedia.org/wiki/佐々木〆〇",
     -- brackets and braces
     "https://x.dev/a?f[0]=1&f[1]=2",
     "http://[::1]:8080/path",

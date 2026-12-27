@@ -44,7 +44,7 @@ local UNICODE_BREAKS = {
   "\194[\160\171\187]", -- no-break space, « »
   "\226\128[\128-\139\148\152\154-\159\168\169\175\185\186]", -- spaces, em dash, quotes but ’, ‹ ›
   "\226\129\159", -- mathematical space
-  "\227\128[\128-\145]", -- CJK space, comma, full stop and brackets
+  "\227\128[\128-\132\136-\145]", -- CJK space, comma, full stop and brackets, not the letters 々〆〇
   "\239\187\191", -- byte order mark
   "\239\188[\129\136\137\140\142\154\155\159]", -- full-width ! ( ) , . : ; ?
 }
