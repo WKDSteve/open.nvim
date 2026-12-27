@@ -190,6 +190,46 @@ return function(H)
     H.contains(out[1].target, "/abs/target.md", "absolute target left absolute")
   end
 
+  -- a name that really holds `$VAR` comes before what the variable makes of it
+  H.tmpdir(function(dir)
+    dir = vim.fs.normalize(vim.uv.fs_realpath(dir), { expand_env = false })
+    local VAR = "OPEN_NVIM_SCAN"
+    H.write(dir .. "/sub/$" .. VAR .. ".md", "the name as written")
+    H.write(dir .. "/sub/other.md", "what the variable names")
+    H.write(dir .. "/$" .. VAR .. "_DIR/a.md", "in a folder of that very name")
+    H.write(dir .. "/real/b.md", "reached through the variable")
+
+    ---@param line string
+    ---@return string|nil target
+    local function target(line)
+      local out = scan.from_source(
+        { lines = { line }, first = 1, file = dir .. "/src.md" },
+        { paths = true }
+      )
+      H.ok(#out <= 1, "one link in: " .. line)
+      return out[1] and out[1].target
+    end
+
+    vim.env[VAR], vim.env[VAR .. "_DIR"] = "other", dir .. "/real"
+    local ok, err = pcall(function()
+      local literal = dir .. "/sub/$" .. VAR .. ".md"
+      H.eq(target("see ./sub/$" .. VAR .. ".md now"), literal, "a bare path: the file of that name")
+      H.eq(
+        target("see $" .. VAR .. "_DIR/a.md"),
+        dir .. "/$" .. VAR .. "_DIR/a.md",
+        "a folder of that name"
+      )
+      H.eq(target("see $" .. VAR .. "_DIR/b.md"), dir .. "/real/b.md", "else the variable is read")
+      H.eq(
+        target("see [b]($" .. VAR .. "_DIR/a.md)"),
+        dir .. "/$" .. VAR .. "_DIR/a.md",
+        "a relative link target stays as written"
+      )
+    end)
+    vim.env[VAR], vim.env[VAR .. "_DIR"] = nil, nil
+    if not ok then error(err, 0) end
+  end)
+
   -- bare anchors are dropped by default --------------------------------------
   do
     local lines = { "[Kontext](#kontext)", "[Real](./real.md)" }

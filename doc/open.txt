@@ -686,6 +686,7 @@ read at most 2000 files.
   --paths         Also report filesystem paths, not just URLs. Only paths
                   that exist on disk are reported; one on another computer
                   than the file, the buffer and the cwd is not looked up.
+                  A `$VAR` in a path is read, unless a file is called so.
   --anchors       Include bare in-document anchors, dropped by default
   --dupes         Keep duplicate targets (the default de-duplicates)
   --flat          Do not recurse into subdirectories
