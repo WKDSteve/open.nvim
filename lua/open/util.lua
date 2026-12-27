@@ -65,6 +65,14 @@ local function is_web(text)
   return false
 end
 
+---An address of any scheme as it is written in a document: `ssh://host`, `postgres://…`, `mailto:`. It goes to the
+---browser or the system as it stands, and is never a search.
+---@param text string
+---@return boolean
+function M.is_link(text)
+  return text:find("^%a[%w+.-]+://%S") ~= nil or text:lower():find("^mailto:%S") ~= nil
+end
+
 ---Whether the system would route `text` by a scheme (`shell:`, `url:`, `ftp:`; one letter is a drive) or as a `www.`
 ---address. Blanks and quotes in front of it change nothing about that.
 ---@param text string

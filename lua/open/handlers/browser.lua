@@ -4,7 +4,8 @@
 --- Registered handlers: browser, chrome, chromium, firefox, edge, brave,
 --- opera, safari.
 --- Non-URL text is treated as a Google search query automatically, except the
---- name of a file that is not on disk: a path is not sent to a search engine.
+--- name of a file that is not on disk (a path is not sent to a search engine),
+--- an address of any scheme, and a text that holds one with a user name.
 --- Local file paths are opened with the file:// scheme.
 
 local notify = require("lib.nvim.notify").create("[open.browser]")
@@ -15,10 +16,22 @@ local M = {}
 
 local SEARCH_BASE = "https://www.google.com/search?q="
 
+---`ctx` as a URL context when its text is an address the context did not take for one (`mailto:`, `ssh://`, …).
+---A search would send the whole of it, a password included, to the search engine.
+---@internal
+---@param ctx OpenNvim.Context
+---@return OpenNvim.Context
+local function as_link(ctx)
+  if ctx.is_url or ctx.is_path or ctx.names_file then return ctx end
+  local text = vim.trim(ctx.text)
+  if not util.is_link(text) then return ctx end
+  return vim.tbl_extend("force", ctx, { text = text, is_url = true })
+end
+
 ---Normalise context text to a URL.
 ---@internal
 ---@param ctx OpenNvim.Context
----@return string|nil url nil (after a message) for a file that is not on disk
+---@return string|nil url nil (after a message) for a file that is not on disk and for a text with a password in it
 local function to_url(ctx)
   local text = ctx.text
 
@@ -29,6 +42,12 @@ local function to_url(ctx)
 
   if ctx.names_file then
     notify.warn((ctx.is_buffer and "file is not saved: " or "no such file: ") .. text)
+    return nil
+  end
+
+  -- `KEY=postgres://user:secret@host`: not an address by itself, and nothing to send to a search engine
+  if text:find("://[^/%s?#]*@") then
+    notify.warn("not searched: the text holds an address with a user name or password")
     return nil
   end
 
@@ -130,6 +149,7 @@ local function make_named_handler(key, desc, linux_candidates, mac_app, win_toke
     key = key,
     desc = desc,
     run = function(ctx)
+      ctx = as_link(ctx)
       local url = to_url(ctx)
       if not url then return false end
       local plat = platform.get()
@@ -158,6 +178,7 @@ function M.register_all(register_fn)
     key = "browser",
     desc = "Open in the system default browser (plain text → Google search)",
     run = function(ctx)
+      ctx = as_link(ctx)
       local url = to_url(ctx)
       if not url then return false end
       local function start()
@@ -244,6 +265,7 @@ function M.register_all(register_fn)
         notify.warn("Safari is only available on macOS")
         return false
       end
+      ctx = as_link(ctx)
       local url = to_url(ctx)
       if not url then return false end
       return ask_address(ctx, function()

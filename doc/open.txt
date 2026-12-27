@@ -403,6 +403,9 @@ browser ~
   Open a URL in the system default browser.
   Non-URL text is treated as a Google search query, except the name of a file
   that is not on disk (`%` in an unsaved buffer): that is a warning.
+  An address of any scheme (`mailto:`, `ssh://`, `postgres://`, ...) is never
+  searched for, it is opened as below; a text that holds such an address with a
+  user name or password (`KEY=postgres://u:secret@host`) is not sent anywhere.
   Local file paths are wrapped in a `file://` scheme.
   A `file://` link to a program (`.exe`, `.bat`, `.lnk`, `.js`, …) or to
   another computer is asked about first, and so is a program file that the

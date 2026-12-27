@@ -101,6 +101,8 @@ end
 ---@return string|nil
 local function wrapped_url(word)
   local start = word:find("%a[%w+.-]*://") or word:find("www%.")
+  local mail = word:lower():find("mailto:", 1, true)
+  if mail and (not start or mail < start) then start = mail end
   if not start then return nil end
   local prefix, url = word:sub(1, start - 1), word:sub(start)
   if
@@ -127,7 +129,7 @@ local function wrapped_url(word)
     if not drop then break end
     url = url:sub(1, -2)
   end
-  return looks_like_url(url) and url or nil
+  return (looks_like_url(url) or require("open.util").is_link(url)) and url or nil
 end
 
 -- ---------------------------------------------------------------------------
