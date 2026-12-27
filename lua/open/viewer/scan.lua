@@ -37,7 +37,7 @@ local M = {}
 local URL_CHARS = "[%w%-%_%.%/%?%%=&~#@:+,;!$'*()%[%]{}\128-\255]+"
 local URL_PATTERN = "%a[%w+.-]*://" .. URL_CHARS
 local WWW_PATTERN = "www%." .. URL_CHARS
-local PATH_PATTERN = "([%w%._%-~/\\:\128-\255]+)"
+local PATH_PATTERN = "([%w%._%-~/\\:$\128-\255]+)"
 
 -- Spaces, quotes and punctuation beyond ASCII, by their UTF-8 bytes: prose goes on there without a blank.
 local UNICODE_BREAKS = {
@@ -227,12 +227,16 @@ local function resolve_path(tok, base_dir, own)
   -- filesystem-looking token scanned out of buffer text, so a backtick span
   -- in it must not run through &shell.
   local expanded = require("lib.nvim.cross.fs.expand_path")(tok)
-  if is_absolute(expanded) then
-    candidates[#candidates + 1] = expanded
-  elseif base_dir then
-    candidates[#candidates + 1] = base_dir .. "/" .. expanded
+  ---@param path string
+  local function look_for(path)
+    if not is_absolute(path) and base_dir then
+      candidates[#candidates + 1] = base_dir .. "/" .. path
+    end
+    candidates[#candidates + 1] = path
   end
-  candidates[#candidates + 1] = expanded
+  -- the token as it is written first: a file may really be called `$HOME.md`
+  look_for(tok)
+  if expanded ~= tok then look_for(expanded) end
 
   local foreign = require("open.foreign")
   own = own or foreign.own(base_dir)
