@@ -92,6 +92,43 @@ return function(H)
     vim.cmd("bwipeout!")
   end)
 
+  -- resolve(): a name from the text of a buffer is read from the buffer's folder before the cwd
+  H.tmpdir(function(dir)
+    H.write(dir .. "/notes.md", "of the cwd")
+    H.write(dir .. "/sub/notes.md", "of the buffer's folder")
+    H.write(dir .. "/only-cwd.md", "x")
+    dir = vim.fs.normalize(vim.uv.fs_realpath(dir))
+    local cwd = vim.uv.cwd()
+    vim.uv.chdir(dir)
+    vim.cmd("edit " .. vim.fn.fnameescape(dir .. "/sub/main.md"))
+
+    local function found(arg, target, signals)
+      local ctx = context.resolve(arg, target, signals)
+      return ctx.path and vim.fs.normalize(ctx.path)
+    end
+    local beside, here = dir .. "/sub/notes.md", dir .. "/notes.md"
+
+    local ok, err = pcall(function()
+      vim.api.nvim_buf_set_lines(0, 0, -1, false, { "notes.md" })
+      vim.api.nvim_win_set_cursor(0, { 1, 0 })
+      local signals = context.gather()
+      H.eq(vim.fs.normalize(signals.cfile_path), beside, "<cfile>: the one beside the buffer")
+      H.eq(found(nil, "split", signals), beside, "what a path handler opens")
+      H.eq(found("cfile", "split", signals), beside, "the scope cfile")
+      H.eq(found(nil, "default", { cword = "notes.md" }), beside, "<cWORD>")
+      H.eq(found(nil, "default", { visual = "notes.md" }), beside, "a selection")
+      H.eq(found("notes.md", "split", {}), here, "a typed name is read from the cwd")
+      H.eq(
+        found(nil, "default", { cword = "only-cwd.md" }),
+        dir .. "/only-cwd.md",
+        "a name that is not beside the buffer is looked for in the cwd"
+      )
+    end)
+    vim.cmd("bwipeout!")
+    vim.uv.chdir(cwd)
+    if not ok then error(err, 0) end
+  end)
+
   -- default_target(): tree_path always means the filemanager -----------------
   do
     H.eq(
