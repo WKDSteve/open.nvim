@@ -21,6 +21,10 @@ return {
       end)()]],
       reason = "images.nvim is not beside this repository",
     },
+    {
+      lua = [[vim.fn.has("nvim-0.12") == 1]],
+      reason = "images.nvim draws from Neovim 0.12 on (nvim_ui_send)",
+    },
   },
   fakes = {
     "rundll32",
