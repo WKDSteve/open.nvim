@@ -48,7 +48,7 @@ files there.
 | `tmux_conf` | `~/.config/tmux/tmux.conf` or `~/.tmux.conf` |
 | `wezterm_conf` | `~/.config/wezterm/wezterm.lua` or `~/.wezterm.lua` |
 | `kitty_conf` | `~/.config/kitty/kitty.conf` |
-| `alacritty_conf` | `.toml` preferred, `.yml` fallback; `%APPDATA%\alacritty\` on Windows |
+| `alacritty_conf` | `.toml` preferred, `.yml` fallback; `%APPDATA%\alacritty\` on Windows; on Windows a file at the old place under `~/.config` is found when `%APPDATA%` has none, for `nushell_config`, too |
 | `starship_conf` | `~/.config/starship.toml` |
 
 ## Git

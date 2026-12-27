@@ -273,6 +273,17 @@ local function first_file(dirs, files)
   return nil
 end
 
+---`%ComSpec%`, when `name` asks for cmd.exe: the last way to it where neither `%SystemRoot%` nor the search path leads.
+---@param name string
+---@return string|nil
+local function comspec(name)
+  local bare = name:lower():gsub("%.exe$", "")
+  local spec = vim.env.ComSpec or vim.env.COMSPEC
+  if bare ~= "cmd" or not spec or not spec:lower():find("[/\\]cmd%.exe$") then return nil end
+  if not (spec:find("^%a:[/\\]") or spec:find("^[/\\][/\\]")) then return nil end
+  return vim.uv.fs_lstat(spec) and spec or nil
+end
+
 ---`name` as it may be started. Elsewhere than on Windows it is `name` itself. On Windows it is the full path of the
 ---program in System32 or in an absolute folder of the search path, nil when there is none.
 ---@param name string  "rundll32.exe", "git", ...
@@ -281,7 +292,7 @@ function M.system_program(name)
   if vim.fn.has("win32") == 0 then return name end
   local dirs, system = path_folders(), system32()
   if system then table.insert(dirs, 1, system) end
-  return first_file(dirs, { name:find("%.%a+$") and name or (name .. ".exe") })
+  return first_file(dirs, { name:find("%.%a+$") and name or (name .. ".exe") }) or comspec(name)
 end
 
 ---The program of the user that the bare `name` stands for on Windows: the first one in an absolute folder of the
@@ -298,7 +309,7 @@ function M.path_program(name)
   end
   local dirs = path_folders()
   dirs[#dirs + 1] = system32()
-  return first_file(dirs, files)
+  return first_file(dirs, files) or comspec(name)
 end
 
 ---A file of the current folder that `cmd.exe /C start <name>` would run instead of the installed program.

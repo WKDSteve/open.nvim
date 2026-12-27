@@ -186,8 +186,15 @@ end
 local function resolve_alacritty_conf()
   if require("open.platform").get().is_win then
     local toml = appdata_path("alacritty/alacritty.toml")
-    -- `toml` once more: with neither there, it is the one to write
-    return first_existing({ toml, appdata_path("alacritty/alacritty.yml"), toml })
+    -- the XDG places last, for a file that was written there before; `toml` once more: with none there, it is the one
+    -- to write
+    return first_existing({
+      toml,
+      appdata_path("alacritty/alacritty.yml"),
+      config_path("alacritty/alacritty.toml"),
+      config_path("alacritty/alacritty.yml"),
+      toml,
+    })
   end
   return first_existing({
     config_path("alacritty/alacritty.toml"),
@@ -280,9 +287,13 @@ function M.builtin()
   kw.profile = expand("~/.profile") -- POSIX sh / many Linux distros
   kw.fish_config = config_path("fish/config.fish")
   -- on Windows nushell reads below `%APPDATA%`, unless `$XDG_CONFIG_HOME` says otherwise
-  kw.nushell_config = (platform.is_win and not xdg_config_home())
-      and appdata_path("nushell/config.nu")
-    or config_path("nushell/config.nu")
+  -- A file at the other of the two places is still found.
+  local nushell = config_path("nushell/config.nu")
+  if platform.is_win and not xdg_config_home() then
+    local roaming = appdata_path("nushell/config.nu")
+    nushell = first_existing({ roaming, nushell, roaming })
+  end
+  kw.nushell_config = nushell
 
   -- ── Editor / IDE ──────────────────────────────────────────────────────────
   kw.nvim_init = resolve_nvim_init -- init.lua or init.vim

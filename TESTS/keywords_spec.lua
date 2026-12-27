@@ -251,6 +251,49 @@ return function(H)
     if not ok then error(err, 0) end
   end
 
+  -- a file written at the old place on Windows is still found -----------------
+  do
+    local platform_mod = require("open.platform")
+    local orig_get, orig_appdata, orig_xdg =
+      platform_mod.get, vim.env.APPDATA, vim.env.XDG_CONFIG_HOME
+    local orig_home, orig_profile = vim.env.HOME, vim.env.USERPROFILE
+
+    local ok, err = pcall(H.tmpdir, function(dir)
+      platform_mod.get = function()
+        return { is_win = true }
+      end
+      vim.env.APPDATA, vim.env.XDG_CONFIG_HOME = dir .. "/roaming", nil
+      vim.env.HOME, vim.env.USERPROFILE = dir .. "/home", dir .. "/home"
+      vim.fn.mkdir(dir .. "/home/.config/nushell", "p")
+      vim.fn.mkdir(dir .. "/home/.config/alacritty", "p")
+      H.write(dir .. "/home/.config/nushell/config.nu", "")
+      H.write(dir .. "/home/.config/alacritty/alacritty.toml", "")
+
+      local function path(value)
+        return (value:gsub("\\", "/"))
+      end
+      local kw = keywords.builtin()
+      H.contains(path(kw.nushell_config), "/home/.config/nushell/config.nu", "nushell, old place")
+      H.contains(
+        path(kw.alacritty_conf()),
+        "/home/.config/alacritty/alacritty.toml",
+        "alacritty, old place"
+      )
+
+      vim.fn.mkdir(dir .. "/roaming/nushell", "p")
+      H.write(dir .. "/roaming/nushell/config.nu", "")
+      H.contains(
+        path(keywords.builtin().nushell_config),
+        "/roaming/nushell/config.nu",
+        "the file below %APPDATA% goes first"
+      )
+    end)
+
+    platform_mod.get, vim.env.APPDATA, vim.env.XDG_CONFIG_HOME = orig_get, orig_appdata, orig_xdg
+    vim.env.HOME, vim.env.USERPROFILE = orig_home, orig_profile
+    if not ok then error(err, 0) end
+  end
+
   -- resolve_pip_conf (Windows): an unset APPDATA does not throw (LUA-16) -----
   -- vim.fn.getenv() returns vim.NIL (userdata) for an unset variable, not
   -- Lua nil, so a bare `or ""` guard on it never fires.
