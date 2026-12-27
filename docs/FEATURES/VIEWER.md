@@ -26,6 +26,10 @@ scans only those lines. Links inside fenced code blocks are skipped, and a
 URL already consumed by a markdown link is not reported a second time as a
 bare URL.
 
+A bare URL or path keeps its letters beyond ASCII (`müller`, `Köln`), brackets
+and braces; it ends at a blank, at a bracket it did not open, and at quotes and
+punctuation beyond ASCII (`„…“`, `« »`, a no-break space, CJK full stops).
+
 Default output is an interactive picker (lib.nvim's float chooser) whose
 `<CR>` is kind-aware: a URL goes to the configured browser handler, a local
 file opens through the handler named by `opts.viewer.open_file`

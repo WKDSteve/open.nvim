@@ -618,6 +618,10 @@ blocks are skipped, a URL already inside a markdown link is not reported
 twice, and bare in-document anchors (`[Context](#context)`) are dropped
 unless `--anchors` is given.
 
+A bare URL or path keeps its letters beyond ASCII, brackets and braces; it
+ends at a blank, at a bracket it did not open, and at quotes and punctuation
+beyond ASCII (typographic quotes, a no-break space, CJK full stops).
+
 Relative markdown targets are resolved against the directory of the file
 they were found in, so `[x](../../lua/init.lua)` inside a nested document is
 openable from anywhere.

@@ -31,8 +31,39 @@ local M = {}
 -- Conservative bare-URL run. Trailing sentence punctuation is stripped
 -- afterwards rather than excluded here, so "see https://x.dev." still yields
 -- the full host while dropping the period.
-local URL_PATTERN = "%a[%w+.-]*://[%w%-%_%.%/%?%%=&~#@:+,;!$'*()]+"
-local WWW_PATTERN = "www%.[%w%-%_%.%/%?%%=&~#@:+,;!$'*()]+"
+--
+-- Every byte of a character beyond ASCII belongs to it: `https://müller.de/Köln` must not become `https://m`, which is
+-- another host. So do brackets and braces (`?a[0]=1`, `[::1]`, `/{id}`).
+local URL_CHARS = "[%w%-%_%.%/%?%%=&~#@:+,;!$'*()%[%]{}\128-\255]+"
+local URL_PATTERN = "%a[%w+.-]*://" .. URL_CHARS
+local WWW_PATTERN = "www%." .. URL_CHARS
+local PATH_PATTERN = "([%w%._%-~/\\:\128-\255]+)"
+
+-- Spaces, quotes and punctuation beyond ASCII, by their UTF-8 bytes: prose goes on there without a blank.
+local UNICODE_BREAKS = {
+  "\194[\160\171\187]", -- no-break space, « »
+  "\226\128[\128-\139\148\152\154-\159\168\169\175\185\186]", -- spaces, em dash, quotes but ’, ‹ ›
+  "\226\129\159", -- mathematical space
+  "\227\128[\128-\145]", -- CJK space, comma, full stop and brackets
+  "\239\187\191", -- byte order mark
+  "\239\188[\129\136\137\140\142\154\155\159]", -- full-width ! ( ) , . : ; ?
+}
+
+-- ’ … – : part of a link in the middle (`O’Brien`, `Franco–Prussian`), of the sentence at its end.
+local UNICODE_TRAILING = { "\226\128\153$", "\226\128\166$", "\226\128\147$" }
+
+---`line` with blanks, as many bytes, where a character beyond ASCII ends a link: the columns stay.
+---@internal
+---@param line string
+---@return string
+local function blank_breaks(line)
+  for _, pattern in ipairs(UNICODE_BREAKS) do
+    line = line:gsub(pattern, function(char)
+      return (" "):rep(#char)
+    end)
+  end
+  return line
+end
 
 local FENCE = "^%s*[`~][`~][`~]"
 
@@ -54,22 +85,36 @@ local function strip_angle_brackets(s)
 end
 
 --- Drop trailing punctuation that is almost certainly prose, not part of the
---- URL, the quote or emphasis mark around it included. A closing `)` stays when
---- the URL opened it (`…/Foo_(bar)`), else it belongs to `(see https://x)`.
+--- URL, the quote or emphasis mark around it included. A closing `)`, `]` or `}`
+--- stays when the URL opened it (`…/Foo_(bar)`), else it belongs to `(see https://x)`.
 ---@internal
 ---@param s string
 ---@return string
 local function strip_trailing_punct(s)
-  -- a `)` the URL did not open ends it: `(https://a),(https://b)`
-  local depth = 0
-  for at, paren in s:gmatch("()([()])") do
-    depth = depth + (paren == "(" and 1 or -1)
-    if depth < 0 then
-      s = s:sub(1, at - 1)
-      break
+  -- a closing bracket the URL did not open ends it: `(https://a),(https://b)`
+  local depth = { [")"] = 0, ["]"] = 0, ["}"] = 0 }
+  local closer = { ["("] = ")", ["["] = "]", ["{"] = "}" }
+  for at, char in s:gmatch("()([%(%)%[%]{}])") do
+    local close = closer[char]
+    if close then
+      depth[close] = depth[close] + 1
+    else
+      depth[char] = depth[char] - 1
+      if depth[char] < 0 then
+        s = s:sub(1, at - 1)
+        break
+      end
     end
   end
-  return (s:gsub("[%.,;:%(%]%}>!%?'*]+$", ""))
+  local before
+  repeat
+    before = s
+    s = s:gsub("[%.,;:%(%[{>!%?'*]+$", "")
+    for _, pattern in ipairs(UNICODE_TRAILING) do
+      s = s:gsub(pattern, "")
+    end
+  until s == before
+  return s
 end
 
 --- Does `target` name something openable in a browser?
@@ -252,14 +297,17 @@ function M.from_line(line, lnum, opts)
     return false
   end
 
+  -- A target in `[…](…)` has its end already; the runs below need one.
+  local plain = blank_breaks(line)
+
   -- 2) Bare URLs outside those spans.
   for _, pat in ipairs({ URL_PATTERN, WWW_PATTERN }) do
     local us = 1
     while true do
-      local s, e = line:find(pat, us)
+      local s, e = plain:find(pat, us)
       if not s then break end
       if not is_covered(s) then
-        local url = strip_trailing_punct(line:sub(s, e))
+        local url = strip_trailing_punct(plain:sub(s, e))
         if url ~= "" then
           out[#out + 1] = {
             display = url,
@@ -284,7 +332,7 @@ function M.from_line(line, lnum, opts)
   if opts.paths then
     local pos = 1
     while true do
-      local s, e, tok = line:find("([%w%._%-~/\\:]+)", pos)
+      local s, e, tok = plain:find(PATH_PATTERN, pos)
       if not s then break end
       if not is_covered(s) then
         local abs = resolve_path(strip_trailing_punct(tok), opts.base_dir, opts.own)
