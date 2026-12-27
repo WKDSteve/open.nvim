@@ -108,7 +108,7 @@ end
 ---Ask before the system gets an address nobody here can judge: what runs for `shell:` or `ms-settings:` is its own
 ---decision. lib.nvim's `ask_program` passes such an address through.
 ---@param address string
----@param open fun(): boolean
+---@param open fun(): boolean|nil
 ---@param warn fun(message: string)
 ---@return boolean|nil ok  nil while the question is open; false when nobody can be asked
 local function ask_address(address, open, warn)
@@ -135,7 +135,7 @@ end
 ---`ask_program`, as is a file on disk that the text of a buffer names; every other address (`url:`, `shell:`, `ftp:`,
 ---...) is asked about here.
 ---@param ctx OpenNvim.Context
----@param open fun(): boolean
+---@param open fun(): boolean|nil  nil: it has a question of its own open
 ---@param computer_only boolean|nil  A browser gets it, which shows a file and runs none
 ---@return boolean|nil ok  what `open` returned; nil while a question is open; false when it is not opened
 function M.ask(ctx, open, computer_only)

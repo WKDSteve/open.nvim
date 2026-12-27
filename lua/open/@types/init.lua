@@ -66,6 +66,11 @@
 ---@field unasked     boolean|nil Gathered for a menu or a preview: no path on another computer is looked at
 ---@field unchecked   boolean|nil cfile may be a path on another computer, and was not looked at
 
+---What `open.open()` is told beside the target and the scope.
+---@class OpenNvim.OpenOpts
+---@field host_asked? boolean          The user has said yes to the computer that the scope names
+---@field signals?    OpenNvim.Signals What was under the cursor or selected when the choice was offered
+
 -- ---------------------------------------------------------------------------
 -- Handler
 -- ---------------------------------------------------------------------------

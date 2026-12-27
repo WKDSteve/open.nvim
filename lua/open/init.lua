@@ -44,8 +44,7 @@ M.HANDLER_MODULES = HANDLER_MODULES
 ---Open a target programmatically.
 ---@param target string|nil  Handler key; nil → context-aware default.
 ---@param scope  string|nil  Scope token: "%", "cfile", "path=…", or literal.
----@param opts   { host_asked?: boolean, signals?: OpenNvim.Signals }|nil  `host_asked`: the user has said yes to the
----  computer that `scope` names. `signals`: what was under the cursor or selected when the choice was offered.
+---@param opts   OpenNvim.OpenOpts|nil
 ---@return boolean|nil ok   true/false once a handler ran synchronously;
 ---                         nil while nothing is decided: the opt-in picker
 ---                         deferred the choice (dispatch then happens later,

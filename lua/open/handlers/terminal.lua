@@ -72,7 +72,9 @@ local function start_terminal(shell)
   end
   local was = vim.o.shell
   vim.api.nvim_set_option_value("shell", shell, {})
-  local ok, err = pcall(vim.cmd, "terminal")
+  local ok, err = pcall(function()
+    vim.cmd("terminal")
+  end)
   vim.api.nvim_set_option_value("shell", was, {})
   if not ok then error(err, 0) end
 
