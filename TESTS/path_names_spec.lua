@@ -29,8 +29,9 @@ return function(H)
       seen[#seen + 1] = target
       return true
     end
-    -- Neovim 0.13 has `vim.uri` and reports a call of `vim.uri_from_fname` as deprecated.
-    local from_fname, uri = vim.uri_from_fname, rawget(vim, "uri")
+    -- Neovim 0.13 has `vim.uri` and reports a call of `vim.uri_from_fname` as deprecated. It loads the module on the
+    -- first access, so `rawget` would miss it.
+    local from_fname, uri = vim.uri_from_fname, vim.uri
     local old_calls = 0
     vim.uri = uri or { from_fname = from_fname, to_fname = vim.uri_to_fname }
     vim.uri_from_fname = function(...)
