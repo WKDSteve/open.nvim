@@ -191,41 +191,83 @@ local function on_read(args)
   end)
 end
 
--- Neovim's zipPlugin reads .docx, .xlsx, .odt and friends as zip archives with a `BufReadCmd` of its own (augroup
--- `zip`, `g:zipPlugin_ext`). Next to the redirect both handlers ran, and without `unzip` its autoload/zip.vim stops
--- early, so the read failed with "E117: Unknown function: zip#Browse". The redirect takes its extensions from it;
--- every other zip format stays with zipPlugin, and turning the redirect off gives them back.
+-- Neovim reads .docx, .xlsx, .odt and friends as zip archives with a `BufReadCmd` of its own: zipPlugin up to 0.12
+-- (augroup `zip`), `plugin/zip.lua` since 0.13 (augroup `nvim.zip`). Next to the redirect both handlers ran; zipPlugin
+-- without `unzip` stops early, so the read failed with "E117: Unknown function: zip#Browse". The redirect takes its
+-- extensions from whichever is loaded; every other zip format stays with it, and turning the redirect off gives them
+-- back.
 
----The zipPlugin read autocmds open.nvim removed, by pattern (`"*.docx"`), to put back.
----@type table<string, true>
+---@class OpenNvim.OfficeOpen.ZipReader
+---@field group string  augroup of the reader's `BufReadCmd`
+---@field loaded string  the `g:` variable the reader sets when it is loaded
+
+---@type OpenNvim.OfficeOpen.ZipReader[]
+local readers = {
+  { group = "zip", loaded = "loaded_zipPlugin" },
+  { group = "nvim.zip", loaded = "loaded_nvim_zip_plugin" },
+}
+
+---The reads removed earlier, by augroup and pattern (`"*.docx"`), to put back. `zip` is Vimscript (`true`), the Lua
+---reader of 0.13 is put back with its own callback.
+---@type table<string, table<string, true|function>>
 local taken = {}
----@type integer|nil the SourcePost autocmd that waits for zipPlugin
+---@type integer|nil the SourcePost autocmd that waits for the reader
 local waiting = nil
 
----Put back the zipPlugin reads removed earlier (only while zipPlugin is loaded).
+---Put back the reads removed earlier (only while the reader is still there).
 ---@internal
 local function give_back()
-  if vim.fn.exists("#zip") == 1 then
-    for pattern in pairs(taken) do
-      vim.cmd(('autocmd zip BufReadCmd %s call zip#Browse(expand("<amatch>"))'):format(pattern))
+  for group, patterns in pairs(taken) do
+    if vim.fn.exists("#" .. group) == 1 then
+      for pattern, callback in pairs(patterns) do
+        if callback == true then
+          vim.cmd(('autocmd zip BufReadCmd %s call zip#Browse(expand("<amatch>"))'):format(pattern))
+        else
+          vim.api.nvim_create_autocmd("BufReadCmd", {
+            group = group,
+            pattern = pattern,
+            desc = "Browse zip archives",
+            callback = callback,
+          })
+        end
+      end
     end
   end
   taken = {}
 end
 
----Remove zipPlugin's read of each of `patterns`.
+---Remove the zip reader's read of each of `patterns`.
 ---@internal
+---@param group string
 ---@param patterns table<string, true>
-local function take(patterns)
-  local ok, list = pcall(vim.api.nvim_get_autocmds, { group = "zip", event = "BufReadCmd" })
+local function take(group, patterns)
+  local ok, list = pcall(vim.api.nvim_get_autocmds, { group = group, event = "BufReadCmd" })
   if not ok then return end
   for _, au in ipairs(list) do
     -- zipPlugin defines them in Vimscript: they have no id, so they go by group, event and pattern
-    if patterns[au.pattern] and not taken[au.pattern] then
-      vim.api.nvim_clear_autocmds({ group = "zip", event = "BufReadCmd", pattern = au.pattern })
-      taken[au.pattern] = true
+    if patterns[au.pattern] then
+      taken[group] = taken[group] or {}
+      if not taken[group][au.pattern] then
+        vim.api.nvim_clear_autocmds({ group = group, event = "BufReadCmd", pattern = au.pattern })
+        taken[group][au.pattern] = type(au.callback) == "function" and au.callback or true
+      end
     end
   end
+end
+
+---Take `patterns` from the loaded zip reader. False when none is loaded yet.
+---@internal
+---@param patterns table<string, true>
+---@return boolean
+local function take_loaded(patterns)
+  local found = false
+  for _, reader in ipairs(readers) do
+    if vim.g[reader.loaded] ~= nil then
+      take(reader.group, patterns)
+      found = true
+    end
+  end
+  return found
 end
 
 ---Install (or, called again, replace) the `BufReadCmd` redirect.
@@ -253,17 +295,16 @@ function M.setup(cfg)
   for _, ext in ipairs(extensions) do
     patterns["*." .. ext] = true
   end
-  if vim.g.loaded_zipPlugin ~= nil then
-    take(patterns)
-  else
-    -- setup() from init.lua runs before plugin/ is sourced: take them once zipPlugin is loaded.
+  if not take_loaded(patterns) then
+    -- setup() from init.lua runs before plugin/ is sourced: take them once the reader is loaded.
     waiting = vim.api.nvim_create_autocmd("SourcePost", {
-      pattern = "*/plugin/zipPlugin.vim",
-      once = true,
-      desc = "open.nvim: office_open takes its extensions from zipPlugin",
+      pattern = { "*/plugin/zipPlugin.vim", "*/plugin/zip.lua" },
+      desc = "open.nvim: office_open takes its extensions from Neovim's zip reader",
       callback = function()
+        -- another plugin's zip.lua is not the reader
+        if not take_loaded(patterns) then return end
         waiting = nil
-        take(patterns)
+        return true
       end,
     })
   end

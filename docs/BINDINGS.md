@@ -104,8 +104,8 @@ own read hook, not something any one caller opts into. A read without a
 window (`:vimgrep`, `bufload()`) gets the file as text and opens nothing.
 `WinNew` (same group) tells a split made for a document, which is closed
 again, from a window that was there, which stays. When `setup()` runs before
-Neovim's zipPlugin is loaded, a one-time `SourcePost` autocmd waits for it, to
-take the configured extensions from it.
+Neovim's zip reader is loaded (zipPlugin, or `plugin/zip.lua` since 0.13), a
+`SourcePost` autocmd waits for it, to take the configured extensions from it.
 
 Set `office_open.enabled = false`, or `office_open.extensions = {}`, to
 disable it. See [docs/configuration.md](configuration.md#office_open).

@@ -763,18 +763,23 @@ return function(H)
   -- office_open takes its extensions from Neovim's zipPlugin: zipPlugin reads .docx, .xlsx, ... as archives with its
   -- own BufReadCmd, and without `unzip` its autoload/zip.vim stops early, so `:edit report.docx` failed with
   -- "E117: Unknown function: zip#Browse" (Windows CI, no unzip on the image). Other zip formats stay with zipPlugin.
+  -- Neovim 0.13 has `plugin/zip.lua` (augroup `nvim.zip`) in its place.
   do
+    local legacy = #vim.api.nvim_get_runtime_file("plugin/zipPlugin.vim", false) > 0
+    local group = legacy and "zip" or "nvim.zip"
+    local loaded = legacy and "loaded_zipPlugin" or "loaded_nvim_zip_plugin"
+    local plugin_file = legacy and "plugin/zipPlugin.vim" or "plugin/zip.lua"
     local function zip_reads(pattern)
       local ok, list =
-        pcall(vim.api.nvim_get_autocmds, { group = "zip", event = "BufReadCmd", pattern = pattern })
+        pcall(vim.api.nvim_get_autocmds, { group = group, event = "BufReadCmd", pattern = pattern })
       return ok and #list or 0
     end
     -- the way setup() from init.lua sees it: plugin/ is sourced after it
     require("open").setup({ office_open = { enabled = false } })
-    pcall(vim.api.nvim_del_augroup_by_name, "zip")
-    vim.g.loaded_zipPlugin = nil
+    pcall(vim.api.nvim_del_augroup_by_name, group)
+    vim.g[loaded] = nil
     require("open").setup({ office_open = { enabled = true, extensions = { "docx" } } })
-    vim.cmd("runtime plugin/zipPlugin.vim")
+    vim.cmd("runtime " .. plugin_file)
     H.eq(
       zip_reads("*.docx"),
       0,
