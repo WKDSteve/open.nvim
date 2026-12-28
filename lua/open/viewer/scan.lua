@@ -203,7 +203,7 @@ function M.resolve(target, base_dir, opts)
   if unchecked then return abs .. frag, true end
   -- `my%20notes.md` is how a link spells a space; a file of that very name wins
   if path:find("%%%x%x") and not vim.uv.fs_stat(abs) then
-    local decoded, elsewhere = full(vim.uri_decode(path))
+    local decoded, elsewhere = full(require("lib.nvim.uri").decode(path))
     if elsewhere then return abs .. frag, true end
     if decoded and vim.uv.fs_stat(decoded) then abs = decoded end
   end
