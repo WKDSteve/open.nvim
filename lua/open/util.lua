@@ -106,7 +106,8 @@ local function is_address(text)
 end
 
 ---Ask before the system gets an address nobody here can judge: what runs for `shell:` or `ms-settings:` is its own
----decision. lib.nvim's `ask_program` passes such an address through.
+---decision. For what lib.nvim's `ask_program` does not ask about: all of them with a lib.nvim that passes them through
+---(`asks_schemes`), and one with a blank or a quote in front.
 ---@param address string
 ---@param open fun(): boolean|nil
 ---@param warn fun(message: string)
@@ -132,8 +133,8 @@ end
 
 ---Call `open`, after the questions about what `ctx` names: is it on another computer, and is it a program the system
 ---would run. A web or mail address is not asked about. A `file:` address and a path are judged by lib.nvim's
----`ask_program`, as is a file on disk that the text of a buffer names; every other address (`url:`, `shell:`, `ftp:`,
----...) is asked about here.
+---`ask_program`, as is a file on disk that the text of a buffer names. Every other address (`url:`, `shell:`, `ftp:`,
+---...) is asked about too, by lib.nvim where it can, else here.
 ---@param ctx OpenNvim.Context
 ---@param open fun(): boolean|nil  nil: it has a question of its own open
 ---@param computer_only boolean|nil  A browser gets it, which shows a file and runs none
@@ -146,7 +147,8 @@ function M.ask(ctx, open, computer_only)
     return ask_program(ctx.path, open, warn)
   end
   if is_web(ctx.text) then return open() end
-  local why = require("lib.nvim.fs.open.is_program").link(ctx.text)
+  local is_program = require("lib.nvim.fs.open.is_program")
+  local why = is_program.link(ctx.text)
   if not M.can_ask() then
     if why then
       warn(
@@ -169,6 +171,11 @@ function M.ask(ctx, open, computer_only)
   local masked = file and ctx.text:find("[#?].*%.%.") ~= nil
   -- a browser that is started itself shows what it gets
   if (not file or masked) and not computer_only and is_address(ctx.text) then
+    -- lib.nvim does not ask again when the caller just has (gopath.nvim)
+    local at_start = ctx.text:find("^%a[%w+.-]+:") or ctx.text:find("^www%.")
+    if is_program.asks_schemes and at_start and not file then
+      return ask_program(ctx.text, open, warn, { host_asked = ctx.host_asked })
+    end
     return ask_address(ctx.text, open, warn)
   end
   return ask_program(
