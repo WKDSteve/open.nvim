@@ -804,6 +804,22 @@ return function(H)
     H.eq(zip_reads("*.docx"), 0, "office_open: a second setup() keeps it taken")
     require("open").setup({ office_open = { enabled = false } })
     H.eq(zip_reads("*.docx"), 1, "office_open: ... and gives it back once")
+    -- `g:loaded_zipPlugin = 1` in a config keeps zipPlugin out, not the reader of 0.13, which is loaded after setup()
+    if not legacy then
+      pcall(vim.api.nvim_del_augroup_by_name, group)
+      vim.g[loaded] = nil
+      vim.g.loaded_zipPlugin = 1
+      require("open").setup({ office_open = { enabled = true, extensions = { "docx" } } })
+      vim.cmd("runtime " .. plugin_file)
+      H.eq(
+        zip_reads("*.docx"),
+        0,
+        "office_open: g:loaded_zipPlugin does not stand for the reader of 0.13"
+      )
+      H.eq(zip_reads("*.zip"), 1, "office_open: ... which still reads .zip")
+      vim.g.loaded_zipPlugin = nil
+      require("open").setup({ office_open = { enabled = false } })
+    end
   end
 
   -- office_open: BufReadCmd redirect for MS Office documents ----------------

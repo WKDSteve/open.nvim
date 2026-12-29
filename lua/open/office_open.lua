@@ -197,15 +197,9 @@ end
 -- extensions from whichever is loaded; every other zip format stays with it, and turning the redirect off gives them
 -- back.
 
----@class OpenNvim.OfficeOpen.ZipReader
----@field group string  augroup of the reader's `BufReadCmd`
----@field loaded string  the `g:` variable the reader sets when it is loaded
-
----@type OpenNvim.OfficeOpen.ZipReader[]
-local readers = {
-  { group = "zip", loaded = "loaded_zipPlugin" },
-  { group = "nvim.zip", loaded = "loaded_nvim_zip_plugin" },
-}
+---The augroups of the two readers. A reader is loaded when its augroup is there: `g:loaded_zipPlugin` is no sign of it,
+---a config sets that itself to keep zipPlugin out, and Neovim 0.13 then still loads its own reader.
+local readers = { "zip", "nvim.zip" }
 
 ---The reads removed earlier, by augroup and pattern (`"*.docx"`), to put back. `zip` is Vimscript (`true`), the Lua
 ---reader of 0.13 is put back with its own callback.
@@ -261,9 +255,9 @@ end
 ---@return boolean
 local function take_loaded(patterns)
   local found = false
-  for _, reader in ipairs(readers) do
-    if vim.g[reader.loaded] ~= nil then
-      take(reader.group, patterns)
+  for _, group in ipairs(readers) do
+    if vim.fn.exists("#" .. group) == 1 then
+      take(group, patterns)
       found = true
     end
   end
