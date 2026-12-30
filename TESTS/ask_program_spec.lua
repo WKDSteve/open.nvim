@@ -62,7 +62,11 @@ return function(H)
         H.eq(open.open(key, scope), nil, what .. ": no success while the question is open")
         H.eq(#asked, 1, what .. ": asked")
         H.eq(#opened, 0, what .. ": nothing starts before the answer")
-        H.ok(asked[1].question:find(dir, 1, true), what .. ": the full path is shown")
+        -- Neovim 0.13 on Windows spells the folder of a buffer with `/`
+        H.ok(
+          asked[1].question:gsub("\\", "/"):find(vim.fs.normalize(dir), 1, true),
+          what .. ": the full path is shown"
+        )
         H.eq(asked[1].opts.unprompted, true, what .. ": keys typed before do not count")
         asked[1].answer(false)
         H.eq(#opened, 0, what .. ": no")
