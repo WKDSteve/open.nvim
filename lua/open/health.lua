@@ -3,11 +3,14 @@
 
 local M = {}
 
----Whether `bin` is an executable on PATH.
+---Whether `bin` is installed: on Windows a file of the current folder alone does not count. The report also runs when
+---lib.nvim is missing or too old (it says so), then it is what `executable()` answers.
 ---@internal
 ---@param bin string
 ---@return boolean
 local function exe(bin)
+  local ok, executable = pcall(require, "lib.nvim.cross.executable")
+  if ok and type(executable.installed) == "function" then return executable.installed(bin) end
   return vim.fn.executable(bin) == 1
 end
 

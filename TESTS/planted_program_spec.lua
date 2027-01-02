@@ -85,6 +85,62 @@ return function(H)
     if not ok then error(err, 0) end
   end)
 
+  -- a program that is only in the current folder is not installed, though `executable()` says so --------------
+  if windows_host then
+    H.tmpdir(function(dir)
+      local name = "open_planted_only_here"
+      H.write(dir .. "/" .. name .. ".cmd", "")
+      local cwd, shell = vim.fn.getcwd(), vim.o.shell
+      -- `executable()` looks here with cmd.exe as 'shell' (the default on Windows), and not with the variable that
+      -- the editor of a Claude session sets
+      local opt_out = vim.env.NoDefaultCurrentDirectoryInExePath
+      vim.o.shell = "cmd.exe"
+      vim.env.NoDefaultCurrentDirectoryInExePath = nil
+      vim.uv.chdir(dir)
+      local ok, err = pcall(function()
+        H.eq(vim.fn.executable(name), 1, "the gap: executable() counts the file of the folder")
+        H.eq(util.find_exec({ name }), nil, "find_exec does not")
+        H.eq(
+          util.find_exec({ name, "cmd" }),
+          "cmd",
+          "the next candidate of the search path is taken"
+        )
+      end)
+      vim.uv.chdir(cwd)
+      vim.env.NoDefaultCurrentDirectoryInExePath, vim.o.shell = opt_out, shell
+      if not ok then error(err, 0) end
+    end)
+  end
+
+  -- :checkhealth asks the same way
+  do
+    local lib = require("lib.nvim.cross.executable")
+    local real = { installed = lib.installed, get = platform.get, health = vim.health }
+    local warned = {}
+    lib.installed = function()
+      return false
+    end
+    platform.get = function()
+      return { is_win = true }
+    end
+    vim.health = setmetatable({
+      start = function() end,
+      ok = function() end,
+      info = function() end,
+      error = function() end,
+      warn = function(msg)
+        warned[#warned + 1] = msg
+      end,
+    }, { __index = real.health })
+    local ok, err = pcall(require("open.health").check)
+    lib.installed, platform.get, vim.health = real.installed, real.get, real.health
+    if not ok then error(err, 0) end
+    H.ok(
+      table.concat(warned, "\n"):find("notepad.exe not on PATH", 1, true),
+      "health says a program that is not installed is missing"
+    )
+  end
+
   -- :Open terminal ------------------------------------------------------------
   -- `:terminal` starts 'shell' in the target's folder: a bare name must not be answered from there.
   if not windows_host then

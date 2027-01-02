@@ -223,12 +223,14 @@ end
 -- Executable resolution
 -- ---------------------------------------------------------------------------
 
----Return the first executable name from the candidate list, or nil.
+---Return the first installed program of the candidate list, or nil. On Windows a file of the current folder alone
+---does not count (`executable()` says yes for it, and a start by that name would fail or run that file).
 ---@param candidates string[]
 ---@return string|nil
 function M.find_exec(candidates)
+  local installed = require("lib.nvim.cross.executable").installed
   for _, name in ipairs(candidates) do
-    if vim.fn.executable(name) == 1 then return name end
+    if installed(name) then return name end
   end
   return nil
 end
