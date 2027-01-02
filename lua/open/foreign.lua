@@ -31,9 +31,8 @@ end
 function M.host(path)
   if not lib_host then
     local ok, found = pcall(require, MODULE)
-    lib_host = ok and type(found) == "function" and found or nil
-    if not lib_host then
-      lib_host = careful
+    lib_host = ok and type(found) == "function" and found or careful
+    if lib_host == careful then
       vim.schedule(function()
         require("lib.nvim.notify").create("[open]").warn(
           ("lib.nvim is too old, it has no %s: until it is updated, a menu, a preview or a list of links looks at no path that may be on another computer"):format(
