@@ -566,7 +566,8 @@ return function(H)
 
       H.scratch({ "https://example.com" })
       vim.fn.setpos(".", { 0, 1, 1, 0 })
-      require("open").open(nil, nil)
+      local _, _, waiting = require("open").open(nil, nil)
+      H.eq(waiting, "picker", "open() says that its picker is on screen")
 
       registry.dispatch = orig_dispatch
       vim.ui.select = orig_select

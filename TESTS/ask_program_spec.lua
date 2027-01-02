@@ -59,7 +59,9 @@ return function(H)
       for _, key in ipairs({ "default", "image" }) do
         local what = key .. " " .. named
         cursor_on("./tool.exe")
-        H.eq(open.open(key, scope), nil, what .. ": no success while the question is open")
+        local opened_now, _, waiting = open.open(key, scope)
+        H.eq(opened_now, nil, what .. ": no success while the question is open")
+        H.eq(waiting, "question", what .. ": says that a question is on screen")
         H.eq(#asked, 1, what .. ": asked")
         H.eq(#opened, 0, what .. ": nothing starts before the answer")
         -- Neovim 0.13 on Windows spells the folder of a buffer with `/`
@@ -74,7 +76,9 @@ return function(H)
         H.eq(#opened, 1, what .. ": yes")
 
         cursor_on("./notes.txt")
-        H.ok(open.open(key, scope))
+        local now, _, none = open.open(key, scope)
+        H.ok(now)
+        H.eq(none, nil, what .. ": nothing is waiting")
         H.eq(#asked, 0, what .. ": a text file is not asked about")
         H.eq(#opened, 1, what .. ": but opened")
       end

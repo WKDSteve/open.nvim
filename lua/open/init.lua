@@ -51,11 +51,12 @@ M.HANDLER_MODULES = HANDLER_MODULES
 ---                         inside its own on_select callback), or the handler
 ---                         asks the user before it opens anything.
 ---@return string|nil err
+---@return "picker"|"question"|nil waiting  What is on screen while `ok` is nil.
 function M.open(target, scope, opts)
   local context = require("open.context")
   local registry = require("open.registry")
 
-  local ok, err
+  local ok, err, waiting
 
   context.with_cache(function()
     local signals = opts and opts.signals or context.gather()
@@ -65,6 +66,7 @@ function M.open(target, scope, opts)
       local candidates = context.picker_targets(signals)
       if candidates then
         require("open.picker").select(candidates, scope, signals, opts)
+        waiting = "picker"
         return
       end
     end
@@ -80,9 +82,10 @@ function M.open(target, scope, opts)
 
     ctx.host_asked = opts and opts.host_asked
     ok, err = registry.dispatch(t, ctx)
+    if ok == nil then waiting = "question" end
   end)
 
-  return ok, err
+  return ok, err, waiting
 end
 
 -- ---------------------------------------------------------------------------

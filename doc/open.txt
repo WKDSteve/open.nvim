@@ -759,9 +759,10 @@ After calling `setup()`, the following functions are available:
   `opts`    `{ host_asked = true }`: the user already said yes to the computer
             that `scope` names, so it is not asked again.
 
-  Returns `ok, err`: true when the target was opened, false with a message when
+  Returns `ok, err, waiting`: true when the target was opened, false with a message when
   not, nil while nothing is decided yet (the picker is open, or a question
-  such as the one before a program is started).
+  such as the one before a program is started). `waiting` is then "picker" or
+  "question", and nil otherwise.
 
   Examples: >lua
     require("open").open()
